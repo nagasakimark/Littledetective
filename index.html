@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Little Detective リトル たんてい</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="icon" href="img/kagi_normal.webp">
+<link rel="preload" href="fonts/andika.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game">
+  <div id="bg"><div id="room"></div><img id="desk" src="img/bg_desk.webp" alt="" hidden></div>
+  <div id="tint"></div>
+  <div id="cast"><img id="left" alt=""><img id="right" alt=""></div>
+  <div id="view"></div>
+  <div id="talk" hidden><b id="who"></b><p id="words"></p><img id="kagi" alt=""><i id="next">▼</i></div>
+  <div id="hud" hidden>
+    <div id="step"></div><div id="hearts" hidden></div>
+    <div id="btns"><button id="bNote">📒 ノート</button><button id="bSound" aria-label="おと"></button><button id="bHome" aria-label="タイトルへ">🏠</button></div>
+  </div>
+  <div id="over"></div>
+  <div id="cut" hidden></div>
+  <div id="card" hidden></div>
+</div>
+<div id="turn">📱↻<br>よこむきに してね</div>
+<script src="case1.js"></script><script src="sound.js"></script><script src="game.js"></script>
+</body>
+</html>
