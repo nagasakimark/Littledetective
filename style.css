@@ -131,6 +131,6 @@ button:focus-visible{outline:.35rem solid #2f74b3;outline-offset:.2rem}
 .letters{display:flex;justify-content:center;gap:.6rem}.letters span{width:5rem;height:6rem;border-radius:.8rem;background:#d9cfb8;color:#a89c84;font:3.6rem/6rem Lilita;border:.2rem solid var(--ink)}.letters span:first-child{background:var(--navy);color:#f2cc5c}
 .bt{display:flex;justify-content:center;gap:2rem;margin-top:1.2rem}.bt button{background:var(--yel);border:var(--b);border-radius:1.6rem;padding:.5rem 3.4rem;font-size:2.4rem;box-shadow:0 .4rem 0 rgba(35,31,32,.35)}
 .conf{position:absolute;inset:0;pointer-events:none;z-index:50;overflow:hidden}.conf i{position:absolute;top:-3rem;width:1.4rem;height:2.2rem;animation:fall linear both}@keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
-#turn{display:none;position:fixed;inset:0;z-index:100;background:var(--navy);color:#fff;font-size:26px;text-align:center;place-content:center}
+#turn small{font-size:18px}#turn{display:none;position:fixed;inset:0;z-index:100;background:var(--navy);color:#fff;font-size:26px;text-align:center;place-content:center}
 @media (max-aspect-ratio:1/1){#turn{display:grid}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}

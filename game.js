@@ -8,7 +8,7 @@ const best=v=>{try{if(v!=null){localStorage.setItem('ld-best1',Math.max(v,best()
 const img=n=>`img/${n}.webp`;
 
 /* ---------- screen size: 1rem = 10 units of a 1366 x 598 screen ---------- */
-function fit(){const w=innerWidth,h=innerHeight,u=Math.min(w/1366,h/598);document.documentElement.style.fontSize=u*10+'px';
+function fit(){const w=innerWidth,h=Math.min(innerHeight,innerWidth*.8),u=Math.min(w/1366,h/598);document.documentElement.style.fontSize=u*10+'px';const G=$('#game').style;G.height=h+'px';G.top=(innerHeight-h)/2+'px';G.bottom='auto';
   const k=Math.max(w/1600,h/900),r=$('#room');r.style.width=1600*k+'px';r.style.height=900*k+'px';r.style.left=(w-1600*k)/2+'px';r.style.top=(h-900*k)/2+'px';}
 addEventListener('resize',fit);fit();
 
@@ -148,4 +148,5 @@ const snd=()=>$('#bSound').textContent=Snd.muted?'🔇':'🔊'; snd();
 $('#bNote').onclick=()=>notebook(); $('#bSound').onclick=()=>{Snd.toggle();snd()}; $('#bHome').onclick=()=>title();
 /* load the faces early so nobody blinks in */
 const pre=()=>{for(const p of['akari','kai'])for(const x of['normal','talk','shout','happy','stuck'])new Image().src=img(p+'_'+x);for(const p of PPL)for(const x of['normal','talk','happy','sad','puzzled','shock','sorry'])new Image().src=img(p+'_'+x);for(const x of['normal','happy','shock'])new Image().src=img('kagi_'+x)}; addEventListener('load',()=>setTimeout(pre,300));
+$('#turn').onclick=()=>$('#turn').remove();
 title();
