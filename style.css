@@ -31,12 +31,13 @@ button:focus-visible{outline:.35rem solid #2f74b3;outline-offset:.2rem}
 .pop span{font-size:4rem}.pop b{font-size:2.4rem}.pop i{font-style:normal;font-size:2rem;color:#2f74b3}
 @keyframes in{from{opacity:0;transform:scale(.8)}}@keyframes pulse{50%{transform:scale(1.06)}}
 /* talk box */
-#talk{position:absolute;left:50%;bottom:1.8rem;width:112rem;height:16rem;margin-left:-56rem;background:var(--cream);border:var(--b);border-radius:2.4rem;box-shadow:var(--sh);padding:3.4rem 6rem 1rem 4rem;cursor:pointer}
+#talk{position:absolute;left:50%;bottom:1.8rem;width:112rem;height:16rem;margin-left:-56rem;background:var(--cream);border:var(--b);border-radius:2.4rem;box-shadow:var(--sh);padding:3.4rem 12.5rem 1rem 4rem}
 #who{position:absolute;left:3rem;top:-2.6rem;background:var(--navy);color:#fff;border:var(--b);border-radius:1.4rem;padding:.3rem 2.6rem;font:2.6rem Andika,sans-serif;line-height:1.4}
 #who[data-n=akari]{background:#d23c44}#who[data-n=kai]{background:var(--yel);color:var(--ink)}#who[data-n=mei]{background:#e0738e}#who[data-n=ken]{background:#2f8f57}#who[data-n=sora]{background:#3f93c9}#who[data-n=kagi]{background:#e08a2e}
 #words{font-size:4.6rem;line-height:1.35}#talk.ja #words{font-size:2.9rem;line-height:1.6}
 #kagi{display:none;position:absolute;right:1.5rem;bottom:100%;height:22rem;margin-bottom:-3.5rem}#talk.cat #kagi{display:block;animation:hop .3s}
-#next{position:absolute;right:2.4rem;bottom:1rem;font-style:normal;font-size:2.6rem;color:var(--red);opacity:0}#next.on{opacity:1;animation:bob .7s infinite alternate}@keyframes bob{to{transform:translateY(.6rem)}}
+#next{position:absolute;right:1.4rem;bottom:1.4rem;width:8.6rem;height:8.6rem;border:var(--b);border-radius:2rem;background:var(--red);color:#fff;font-size:4rem;line-height:1;padding:0 0 0 .5rem;cursor:pointer;opacity:.35}#next.on{opacity:1;animation:bob .7s infinite alternate}#next.on.nudge{animation:nudge .5s,bob .7s .5s infinite alternate}@keyframes bob{to{transform:translateX(.5rem)}}@keyframes nudge{30%{transform:scale(1.25)}60%{transform:scale(.95)}}
+.tip .tx{flex:none;width:5.4rem;height:5.4rem;border:var(--b);border-radius:1.4rem;background:var(--cream);font-size:2.6rem;line-height:1}
 /* top bar */
 #hud{position:absolute;left:1.4rem;right:1.4rem;top:1.1rem;display:flex;align-items:center;gap:1.4rem;pointer-events:none}#hud>*{pointer-events:auto}
 #step,#hearts,#btns button{background:var(--cream);border:var(--b);border-radius:1.4rem;padding:.5rem 1.6rem;height:4.8rem;display:flex;align-items:center;gap:1rem;font-size:2rem}

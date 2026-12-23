@@ -32,18 +32,23 @@ const clearCast=()=>{for(const i of[$('#left'),$('#right')])i.classList.remove('
 function type(node,who,html,done){ node.innerHTML=html; const ls=[]; (function go(n){[...n.childNodes].forEach(c=>{ if(c.nodeType===3){const f=document.createDocumentFragment();[...c.textContent].forEach(ch=>{const s=el('span','ch');s.textContent=ch;ls.push(s);f.append(s)});c.replaceWith(f)}else go(c)})})(node);
   let i=0,over=false; const fin=()=>{if(over)return;over=true;clearInterval(t);ls.forEach(s=>s.classList.add('on'));done&&done()}; const t=setInterval(()=>{ if(!node.isConnected||i>=ls.length)return fin(); ls[i].classList.add('on'); if(i%2===0&&ls[i].textContent.trim())Snd.babble(who); i++; },34); return {fin,get over(){return over}}; }
 function line([w,x,t]){ return new Promise(res=>{ const my=run,n=real(w),box=$('#talk'); t=tr(t); const ja=isJa(t);
-  box.hidden=false; box.className=(n==='kagi'?'cat ':'')+(ja?'ja':''); $('#who').textContent=NAMES[n][0]; $('#who').dataset.n=n; $('#next').classList.remove('on');
+  box.hidden=false; box.className=(n==='kagi'?'cat ':'')+(ja?'ja':''); $('#who').textContent=NAMES[n][0]; $('#who').dataset.n=n; $('#next').classList.remove('on','nudge');
   if(n==='kagi'){$('#kagi').src=img('kagi_'+x);for(const i of[$('#left'),$('#right')])i.classList.add('dim')} else show(w,x);
   if(x==='shock')n==='kagi'?Snd.uhoh():Snd.hurt();
   const ty=type($('#words'),n,ja?t:eng(t),()=>$('#next').classList.add('on')),t0=Date.now();
-  const off=()=>{$('#game').removeEventListener('click',go);removeEventListener('keydown',key)}, go=e=>{ if(e.target.closest('.w,#hud,.pop,#over,#card'))return; if(Date.now()-t0<180)return; if(my!==run)return off(); if(!ty.over)return ty.fin(); off();Snd.tap();res(); }, key=e=>{if((e.key===' '||e.key==='Enter')&&!$('#over').firstChild)go({target:box})};
-  $('#game').addEventListener('click',go); addEventListener('keydown',key); line.off=off; }); }
+  /* only the red arrow or the space bar moves the story on, so tapping words is always safe */
+  const nx=$('#next'); let ready=0; const off=()=>{nx.onclick=box.onclick=null;removeEventListener('keydown',key)};
+  const go=()=>{ if(my!==run)return off(); if(Date.now()-t0<180)return; if(!ty.over){ready=Date.now()+250;return ty.fin()} if(Date.now()<ready)return; off();Snd.tap();res(); };
+  const key=e=>{ if(e.key!==' ')return; e.preventDefault(); if(!e.repeat&&!$('#over').firstChild)go() };
+  nx.onclick=e=>{e.stopPropagation();nx.blur();go()}; addEventListener('keydown',key);
+  box.onclick=()=>{ if(!ty.over)return ty.fin(); nx.classList.remove('nudge');void nx.offsetWidth;nx.classList.add('nudge') };
+  line.off=off; }); }
 async function talk(ls){ for(const l of ls)await line(l); $('#talk').hidden=true; }
 
 /* ---------- the helper (Kagi, or your partner when Kagi is gone) ---------- */
 const helper=()=>S.helper==='pal'?pal():'kagi', hpic=x=>helper()==='kagi'?img('kagi_'+(x||'normal')):img(helper()+'_head');
 const hintBtn=()=>`<button class="kagiBtn ${helper()==='kagi'?'':'face'}"><img src="${hpic()}" alt=""><b>ヒント</b></button>`, hinted=()=>{S.h++;save()};
-let tipT; function tip(t,x='normal',stay){ noTip(); const b=el('div','tip',`<img src="${hpic(x)}" alt=""><p>${tr(t)}</p>`); $('#game').append(b); Snd.babble(helper()); b.onclick=()=>b.remove(); clearTimeout(tipT); if(!stay)tipT=setTimeout(()=>b.remove(),Math.max(4200,t.length*150)); }
+let tipT; function tip(t,x='normal',stay){ noTip(); const b=el('div','tip',`<img src="${hpic(x)}" alt=""><p>${tr(t)}</p>`); $('#game').append(b); Snd.babble(helper()); if(b.querySelector('.w')){const x=el('button','tx','✕');x.onclick=()=>b.remove();b.append(x)}else b.onclick=()=>b.remove(); clearTimeout(tipT); if(!stay)tipT=setTimeout(()=>b.remove(),Math.max(4200,t.length*150)); }
 const noTip=()=>document.querySelectorAll('.tip').forEach(e=>e.remove());
 const shake=()=>{const g=$('#game');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake')};
 const view=(...n)=>{const v=$('#view');v.innerHTML='';v.append(...n);return v};
