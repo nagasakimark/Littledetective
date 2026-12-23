@@ -1,0 +1,28 @@
+/* CASE 5: The Lost Penguin.  New: steer through the town by following directions; catch the penguin with in / on / under / by. */
+CASES[5]={ no:5, en:'The Lost Penguin', ja:'まいごの ペンギン', letter:'R', pic:'prints', bg:'aqua',
+ used:['Go straight for two blocks.','Turn right.','Where is the penguin?',"It's under the table."],
+ clues:{
+  prints:{en:'Small wet footprints.',ja:'ぬれた 小さな 足あと',say:'小さな 足あとが 外へ つづいて いる。ペンギンの 足あとだ！'},
+  door:{en:'The door is open.',ja:'あいて いる ドア',say:'ドアが あけっぱなし！ ここから 外に 出たんだね。'},
+  fishbox:{en:'Fish for the restaurant.',ja:'さかなの はこ',say:'レストラン行きの さかなの はこ。いい におい…。ペンギンも そう おもったかも？'},
+  prints2:{en:'Footprints in the kitchen!',ja:'キッチンの 足あと',say:'レストランの キッチンにも おなじ 足あとが ある！'},
+  ice:{en:"Ice. It's very cold.",ja:'たくさんの こおり',say:'こおりが こんなに…。なにを ひやして いるんだろう？'} },
+ flow:[
+ {talk:[['umi','shock','Oh, no! Pip is not here!'],['me','talk','Who is Pip?'],['umi','sad','Pip is my penguin.'],['kagi','shock','ペンギンの ピップが いなくなった！ きょうは とても あつい 日。はやく 見つけないと、ピップが あぶない！'],['umi','sad',"It's hot today. Please help!"],['me','shout',"OK! Let's go!"]]},
+ {look:{spots:[{at:[1030,730,420,80],clue:'prints'},{at:[1332,220,228,500],clue:'door'},{at:[696,686,128,84],clue:'fishbox'},{at:[380,390,220,130],en:'I can see a shark!',ja:'サメだ！ ガオー！'},{at:[930,330,390,360],en:'Pip is not here.',ja:'ピップの へやは からっぽ…。'},{at:[220,200,90,80],en:'A fish. It is cute.',ja:'さかなが およいで いるね。'},{at:[160,680,80,100],en:'Fish for Pip.',ja:'ピップの ごはんの バケツだよ。'}]}},
+ {talk:[['umi','talk','I can see Pip! Go, go!'],['kagi','normal','うみさんの 道あんないを よく よんで すすもう。→ が むいて いる ほうが「まえ」だよ！']]},
+ {map:{places:[{at:[0,0],pic:'🐟',en:'aquarium',c:'#9fd4f0'},{at:[1,0],pic:'🏫',en:'school',c:'#ffe3a8'},{at:[2,0],pic:'🏥',en:'hospital',c:'#fff'},{at:[3,0],pic:'📚',en:'library',c:'#e6d3b8'},{at:[0,1],pic:'🏪',en:'convenience store',c:'#ffd0d0'},{at:[1,1],pic:'🌳',en:'park'},{at:[2,1],pic:'📮',en:'post office',c:'#ffc9b8'},{at:[3,1],pic:'🚉',en:'station',c:'#cfd8f0'},{at:[0,2],pic:'⛩️',en:'shrine',c:'#ffd9c2'},{at:[1,2],pic:'🏠',en:'my house',c:'#f3e3bd'},{at:[2,2],pic:'🍽️',en:'restaurant',c:'#ffb8b8'},{at:[3,2],pic:'🏰',en:'castle',c:'#dcd3ee'}],
+  routes:[{who:'umi',from:[0,0],dir:1,steps:[['Go straight for one block.','F'],['Turn right.','R'],['Go straight for one block.','F']],tip:'したの ボタンで すすもう。↑ は 1ブロック まっすぐ！',after:[['oka','talk','A penguin? Yes, I can see!'],['oka','happy',"It's by the post office."]]},
+   {who:'oka',from:[1,1],dir:2,steps:[['Turn left.','L'],['Go straight for two blocks.','FF'],['Turn right.','R'],['Go straight for one block.','F']],after:[['hana','shock','Wow! A penguin!'],['hana','happy','Penguins like fish!'],['kagi','normal','さかな… さっきの はこは どこ行きだった？ レストランだ！']]},
+   {who:'hana',from:[3,2],dir:2,steps:[['Go straight for one block.','F'],['Turn right.','R'],['Go straight for one block.','F'],['Turn right.','R']],after:[['kagi','happy','レストランに ついた！ 中を しらべよう。']]}]}},
+ {bg:'kitchen'},
+ {talk:[['ban','shock','Oh! Hello, {n}...'],['me','talk','Where is the penguin?'],['ban','puzzled','Penguin? Um... What penguin?'],['kagi','normal','ばんさん、あせを かいて いるよ…。キッチンを 見せて もらおう。']]},
+ {look:{spots:[{at:[520,800,470,90],clue:'prints2'},{at:[1130,350,120,100],clue:'ice'},{at:[470,120,330,300],en:'I like curry and rice.',ja:'おなかが すいて きた…。'},{at:[70,140,330,300],en:"It's hot today.",ja:'外は とても あつそう。'},{at:[1440,740,130,100],en:'No fish in the box.',ja:'さかなの はこが からっぽ！'}],tip:'しょうこは 2つ あるよ！'}},
+ {state:{who:'ban',lines:[{say:"I'm a cook.",more:'I can cook fish.'},{say:"It's hot today.",more:'I want ice cream!'},{say:'No penguins in my kitchen.',more:'No! No penguins!',face:'happy',clue:['prints2']},{say:'I have a lot of ice.',more:'Ice is good on a hot day.'}],hints:['4つの ことばを よんで みよう。','キッチンの ゆかに なにが あった？','ペンギンの 足あとが キッチンに あったよね。']}},
+ {talk:[['ban','sorry',"I'm sorry. Pip is here."],['ban','sad','Pip is very hot. I have ice.'],['kagi','happy','ばんさんは、あつがって いた ピップを こおりで ひやして くれて いたんだ！ けいさつに おこられると おもって、かくしちゃったんだね。'],['ban','shock','Oh, no! Pip! Stop!'],['kagi','shock','ピップが にげ出した！ つかまえて！']]},
+ {hide:{who:'ban',tip:'ばんさんの ことばを よんで、ピップが いる ところを タップ！',no:'そこには いないよ。in / on / under / by の いみは？ タップで わかるよ。',
+  spots:[{id:'under',at:[200,768,300,110]},{id:'box',at:[1430,720,150,130]},{id:'chair',at:[530,590,110,160]},{id:'win',at:[60,130,350,320]},{id:'menu',at:[465,115,340,310]},{id:'counter',at:[850,480,700,200]},{id:'ontable',at:[900,660,360,110]},{id:'chair2',at:[1300,600,110,120]}],
+  rounds:[{en:"It's under the table.",id:'under',hint:'under = した。左の テーブルの 下！'},{en:"It's in the box.",id:'box',hint:'in = なか。右の はこの 中！'},{en:"It's by the window.",id:'win',hint:'by = そば。まどの そば！'},{en:"It's on the blue chair.",id:'chair',hint:'on = うえ。青い いすの 上！'}]}},
+ {party:1},
+ {talk:[['umi','happy','Pip! You are OK!'],['umi','happy','Thank you, {n}! Thank you, Mr. Ban!'],['ban','happy','Pip can eat here. Fish for you!'],['kagi','happy','ピップが ぶじで よかった！ やさしい ウソも あるんだね。'],['me','happy','Good job, Kagi!'],['kagi','shock','ピップが なにか くわえて いる… カードだ！']]},
+ {letter:1} ]};
