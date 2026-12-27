@@ -21,11 +21,11 @@ button:focus-visible{outline:.35rem solid #2f74b3;outline-offset:.2rem}
 #cast img.on{opacity:1}#cast img.dim{filter:brightness(.72) saturate(.85)}
 #left{left:8rem;transform:translateX(-3rem)}#left.on{transform:none}
 #right{right:22rem;transform:translateX(3rem)}#right.on{transform:none}
-#right.mid{right:calc(50% - 20rem);height:58rem!important}
+#right.mid{right:50%;transform:translateX(50%);height:58rem!important}
 /* Both detectives are drawn facing left. Mirror only the player. */
-#left,.band img{scale:-1 1}
+#left{scale:-1 1}
 #cast img{transform-origin:50% 100%;--away:1}
-#left{--away:-1}
+#cast #left{--away:-1}
 #cast img.react[data-pose=talk]{animation:hop .24s}
 #cast img.react[data-pose=happy]{animation:cheer .42s}
 #cast img.react[data-pose=shock]{animation:recoil .34s}
@@ -96,8 +96,8 @@ button:focus-visible{outline:.35rem solid #2f74b3;outline-offset:.2rem}
 .bubble::after{content:"";position:absolute;left:-1.5rem;top:4rem;width:2.4rem;height:2.4rem;background:#fff;border:var(--b);border-right:0;border-top:0;transform:rotate(45deg)}
 .bubble.q{right:auto;left:27rem;top:13rem;min-width:0;background:#ffe9ea;font-size:3.2rem;z-index:6}.bubble.q::after{background:#ffe9ea;top:2.4rem}
 .think{position:absolute;right:26rem;top:22rem;font-size:9rem;background:#fff;border:var(--b);border-radius:50%;width:15rem;height:13rem;display:grid;place-items:center;grid-auto-flow:column;animation:in .3s,pulse .9s infinite}.think i{font:5rem Lilita;color:var(--red)}
-#game:has(.book.solo) .tip{top:auto;bottom:1.4rem}#game:has(.faces) #left{height:calc(100% - 16rem);left:-2rem;bottom:0}#game:has(.faces) #right{height:calc(100% - 7.6rem);right:calc(50% - 20rem);bottom:0}#game:has(.faces) .tip{top:auto;bottom:22.6rem}#game:has(.tray.file) .tip{bottom:30rem;left:2rem;transform:none;max-width:58rem}
-#game:has(.proof) #left{height:calc(100% - 9rem);left:1rem}#game:has(.proof) #right{height:calc(100% - 7rem);right:3rem}#game:has(.proof) .tip{top:auto;bottom:22.6rem}
+#game:has(.book.solo) .tip{top:auto;bottom:1.4rem}#game:has(.faces) #left{height:calc(100% - 16rem);left:-2rem;bottom:0}#game:has(.faces) #right{height:calc(100% - 7.6rem);right:50%;transform:translateX(50%);bottom:0}#game:has(.faces) .tip{top:auto;bottom:22.6rem}#game:has(.tray.file) .tip{bottom:30rem;left:2rem;transform:none;max-width:58rem}
+#game:has(.proof) #left{height:min(54rem,100% - 9rem);left:1rem}#game:has(.proof) #right{height:min(54rem,100% - 7rem);right:3rem}#game:has(.proof) .tip{top:auto;bottom:22.6rem}
 .tray.file{grid-template-columns:1fr 1fr;height:29rem;background:#f7edd6}.file .left{align-self:center;justify-self:center}.file .right{display:grid;place-content:center;justify-items:center;gap:1rem;font-size:2.8rem;text-align:center}.file .right p b{color:#2f74b3}
 .ox{display:flex;gap:3rem}.ox button{width:13rem;height:12rem;background:#fff;border:var(--b);border-radius:2rem;font-size:8rem;line-height:1;box-shadow:var(--sh)}.ox .o{color:var(--red)}.ox .x{color:#2f74b3}.ox button:disabled{opacity:.25}
 .grid{border-collapse:separate;border-spacing:.5rem;font-size:1.8rem}.grid th,.grid td{background:#fff;border:.2rem solid var(--ink);border-radius:1rem;padding:.1rem 1.2rem;height:4.7rem;line-height:1.2;text-align:center}.grid tr:first-child th:first-child{background:none;border:0}.grid tr:first-child span{font-size:2.6rem;margin-right:.5rem}
@@ -120,11 +120,33 @@ button:focus-visible{outline:.35rem solid #2f74b3;outline-offset:.2rem}
 .say{background:var(--cream);border:var(--b);border-radius:2.4rem;text-align:center;padding:1rem 3rem 1.6rem;position:relative;box-shadow:var(--sh)}.say p{font-size:5.6rem;line-height:1.25;min-height:7rem}.say small{position:absolute;left:2.4rem;top:1rem;color:#7a6d5e}.say.more{background:#dff1ff}
 .ctl{display:grid;grid-template-columns:10rem 26rem 1fr 9rem 10rem;gap:1.2rem;margin-top:1.4rem;height:8rem}.ctl button{background:#fff;border:var(--b);border-radius:1.6rem;box-shadow:0 .5rem 0 rgba(0,0,0,.45);font-size:3rem}.ctl button:disabled{opacity:.3}.ctl .press{background:var(--yel);line-height:1.05}.ctl .press b{font-size:3.2rem;display:block}.ctl .press i{font-style:normal;font-size:1.7rem}.ctl .ev{background:var(--red);color:#fff}.ctl .hp{background:#ffe1b8;overflow:hidden}.ctl .hp img{height:7.4rem}
 /* Really?! */
-#cut{z-index:40;background:rgba(16,18,36,.75);overflow:hidden}
-.band{position:absolute;left:-5%;right:-5%;top:50%;height:27rem;margin-top:-13.5rem;overflow:hidden;border:.7rem solid #fff;border-width:.7rem 0;transform:rotate(-3deg);animation:band .22s;background:repeating-linear-gradient(100deg,#b5262f 0 3rem,#d23c44 3rem 5rem,#e8606a 5rem 6rem,#c22f39 6rem 10rem)}
-.band.kai{background:repeating-linear-gradient(100deg,#e09a12 0 3rem,#f5bb2e 3rem 5rem,#ffd968 5rem 6rem,#eda91d 6rem 10rem)}
-.band img{position:absolute;width:56rem;left:14rem;top:-16rem;animation:slide 1.7s linear}@keyframes band{from{transform:rotate(-3deg) scaleY(0)}}@keyframes slide{from{translate:-7rem 0}to{translate:3rem 0}}
-#cut h1{position:absolute;right:5rem;top:50%;margin-top:-7rem;font:13rem/1 Lilita;color:#fff;-webkit-text-stroke:.5rem var(--ink);paint-order:stroke fill;text-shadow:0 1rem 0 var(--ink);transform:rotate(-5deg)}#cut h1 span{display:block;animation:slam .3s .12s both}@keyframes slam{from{transform:scale(4);opacity:0}70%{transform:scale(.92);opacity:1}}
+/* A two-beat evidence reveal. Percentages keep the clue between the actors. */
+#cut{z-index:40;background:rgba(13,20,46,.82);overflow:hidden;display:grid;place-items:center}
+.reveal{--accent:#e9414c;position:relative;width:100%;height:min(100%,58rem);overflow:hidden;isolation:isolate;
+  border-block:.65rem solid white;box-shadow:0 0 0 .5rem var(--ink);
+  background:linear-gradient(112deg,var(--accent) 0 49.6%,white 49.7% 50.3%,#20477e 50.4%)}
+.reveal.kai{--accent:#ed9f10}
+.reveal::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 5deg at 50% 57%,#fff2 0deg 2deg,transparent 2deg 8deg);mask-image:radial-gradient(ellipse,transparent 12%,black 73%)}
+.reveal img{position:absolute;object-fit:contain}
+.reveal .presenter,.reveal .witness{bottom:0;height:95%;object-position:center bottom;filter:drop-shadow(.5rem 0 white) drop-shadow(-.5rem 0 white)}
+.reveal .presenter{width:45%;left:0;scale:-1 1;animation:charge .34s cubic-bezier(.2,.8,.2,1.2) both}
+.reveal .witness{right:1%;width:39%;animation:doubleTake .48s .62s both}
+.reveal .exhibit{width:19%;height:36%;padding:1rem;left:40.5%;top:48%;background:var(--cream);border:.45rem solid var(--ink);border-radius:1rem;box-shadow:.8rem .9rem 0 var(--ink);rotate:6deg;animation:evidenceStamp .28s .37s both}
+.reveal strong{position:absolute;left:50%;top:20%;translate:-50% -50%;rotate:-6deg;white-space:nowrap;color:white;font:11rem/1 Lilita;text-transform:uppercase;-webkit-text-stroke:.55rem var(--ink);paint-order:stroke fill;text-shadow:0 .9rem 0 var(--ink);animation:evidenceStamp .26s .12s both}
+@keyframes charge{from{translate:-80% 0}70%{translate:4% 0}}
+@keyframes doubleTake{0%{translate:85% 0;opacity:0}45%{translate:-6% 0;opacity:1}70%{translate:5% 5%}}
+@keyframes evidenceStamp{from{scale:2;opacity:0}70%{scale:.9;opacity:1}}
+#cast #left.miss{left:1rem;height:50rem}
+#cast .react:is([data-pose=notes],[data-pose=lens],[data-pose=tell]){animation:hop .32s}
+#cast .react:is([data-pose=win],[data-pose=spoon]),#cast .react[data-n=ken][data-pose=tell]{animation:cheer .5s}
+#cast .react:is([data-pose=panic],[data-pose=grip]),#cast .react:is([data-n=ban],[data-n=phantom2])[data-pose=tell]{animation:fret .4s 2}
+#cast .react[data-pose=resolve]{animation:point .32s}
+#cast .react:is([data-n=sora],[data-n=riku],[data-n=hana])[data-pose=tell]{animation:duck .55s}
+#cast .react:is([data-n=umi],[data-n=ana],[data-n=phantom])[data-pose=tell]{animation:sway .55s}
+@keyframes fret{20%,60%{rotate:-3deg}40%,80%{rotate:3deg}}
+@keyframes duck{40%{translate:0 4rem}75%{translate:0 -.6rem}}
+@keyframes sway{25%{rotate:5deg}75%{rotate:-4deg}}
+@media(prefers-reduced-motion:reduce){#game.shake{animation:none}}
 .shake{animation:shk .4s}@keyframes shk{20%{translate:-1rem .5rem}40%{translate:1rem -.6rem}60%{translate:-.7rem -.4rem}80%{translate:.5rem .4rem}}
 /* explain, boxes */
 .proof{position:absolute;left:50%;top:11rem;transform:translateX(-50%);display:grid;gap:1.4rem;width:50rem}.proof p{background:rgba(255,255,255,.75);border:.3rem dashed var(--ink);border-radius:1.8rem;font-size:3.8rem;text-align:center;padding:.8rem}.proof .ok{background:#fff;border-style:solid;animation:stamp .3s}

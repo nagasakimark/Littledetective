@@ -6,9 +6,9 @@ CASES[2]={ no:2, en:'The Night Piano', ja:'よるの ピアノ', letter:'O', pic
   ring:{en:'A small basketball.',ja:'いすの 上の キーホルダー',say:'バスケットボールの キーホルダーだ。バスケが すきな 人かな？'},
   concert:{en:'Hana can play the piano!',ja:'もり先生の しゃしん',say:'これは… ピアノを ひいて いる ハナの しゃしんだ！'} },
  flow:[
- {talk:[['kagi','normal','ゆうがたの 5時。だれも いない はずの 音楽室から…'],['mori','shock','Listen! The piano!'],['riku','shock','Oh, no! Is it a ghost?'],['mei','sad',"I don't like ghosts!"],['kagi','shock','みんな こわがって いる！ このままだと、音楽室が つかえなくなって、合唱コンクールも なくなっちゃう！'],['me','talk',"It's not a ghost. Let's go!"],['kagi','normal','だれかが ピアノを ひいて いたんだ。音楽室を しらべよう！']]},
+ {talk:[['kagi','normal','ゆうがたの 5時。だれも いない はずの 音楽室から…'],['mori','tell','Listen! The piano!'],['riku','shock','Oh, no! Is it a ghost?'],['mei','sad',"I don't like ghosts!"],['kagi','shock','みんな こわがって いる！ このままだと、音楽室が つかえなくなって、合唱コンクールも なくなっちゃう！'],['me','resolve',"It's not a ghost. Let's go!"],['kagi','normal','だれかが ピアノを ひいて いたんだ。音楽室を しらべよう！']]},
  {look:{spots:[{at:[860,750,140,140],clue:'bag'},{at:[380,680,90,90],clue:'ring'},{at:[70,130,360,330],en:"It's 5:00.",ja:'きれいな ゆうやけだね。'},{at:[520,130,560,280],en:'I like music.',ja:'こくばんに がくふが かいて ある。'},{at:[1130,150,130,170],en:"Let's sing!",ja:'合唱コンクールの ポスターだよ。'},{at:[1210,540,130,140],en:'A drum.',ja:'たいこだ。ドン！'},{at:[1410,480,100,200],en:'A guitar.',ja:'ギターだね。'},{at:[250,480,520,160],en:'The piano is old.',ja:'この ピアノが なって いたんだ…。'}],tip:'あやしい ものが 2つ あるよ。さがして タップ！'}},
- {talk:[['kagi','shock','シッ！ また きこえる…！'],['me','stuck','Listen...'],['kagi','normal','この メロディーを おぼえて おこう。あとで しょうこに なるかも！']]},
+ {talk:[['kagi','shock','シッ！ また きこえる…！'],['me','lens','Listen...'],['kagi','normal','この メロディーを おぼえて おこう。あとで しょうこに なるかも！']]},
  {melody:{q:'きこえた メロディーを ひいて みよう',notes:['C','E','G','E','D','F','A'],start:3}},
  {talk:[['me','happy','I like this music!'],['kagi','normal','ひいて いた 人は「青」と「バスケットボール」が すきな 人だね。3人に きいて みよう。'],['kagi','normal','こんどの こたえは「はい・いいえ」だけじゃ ないよ。よく よんでね。']]},
  {ask:{who:['mei','hana','riku'],groups:[[['col','What color','なにいろ'],['spo','What sport','どんな スポーツ'],['can','Can you','～できる？']],[['like','do you like','❤️'],['pia','play the piano','🎹'],['soc','play soccer','⚽'],['sing','sing well','🎤']]],
@@ -28,5 +28,5 @@ CASES[2]={ no:2, en:'The Night Piano', ja:'よるの ピアノ', letter:'O', pic
  {talk:[['hana','sorry','Oh...'],['kagi','happy','えいごで せつめい しよう！']]},
  {explain:{who:'hana',n:2,groups:[[['like','You like','～が すき'],['can','You can','～できる'],['have','You have','～を もって いる']],[['blue','blue','🔵'],['pink','pink','🩷'],['bas','basketball','🏀'],['pia','play the piano','🎹'],['ghost','a ghost','👻']]],ok:['like blue','like bas','can pia'],no:'しょうこを おもいだして！ 青い カバン、バスケットボール、ピアノの しゃしん。',hints:['すきな いろか スポーツを いって みよう。 You like …','できる ことを いって みよう。 You can …']}},
  {party:1},
- {talk:[['hana','sorry',"Yes. I'm sorry."],['hana','talk',"I'm shy."],['hana','talk','I play the piano at 5:00.'],['kagi','normal','ハナは はずかしくて、だれも いない ときに れんしゅう して いたんだね。'],['mori','happy','You can play the piano well!'],['mei','happy',"Hana, let's play and sing!"],['hana','happy',"Yes, let's!"],['kagi','happy','これで 合唱コンクールも だいじょうぶ！ ピアノは ハナに きまりだね。'],['kagi','shock','あっ、ピアノの 中に また カードが！']]},
+ {talk:[['hana','sorry',"Yes. I'm sorry."],['hana','tell',"I'm shy."],['hana','talk','I play the piano at 5:00.'],['kagi','normal','ハナは はずかしくて、だれも いない ときに れんしゅう して いたんだね。'],['mori','happy','You can play the piano well!'],['mei','happy',"Hana, let's play and sing!"],['hana','happy',"Yes, let's!"],['kagi','happy','これで 合唱コンクールも だいじょうぶ！ ピアノは ハナに きまりだね。'],['kagi','shock','あっ、ピアノの 中に また カードが！']]},
  {letter:1} ]};
