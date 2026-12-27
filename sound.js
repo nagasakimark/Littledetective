@@ -18,6 +18,7 @@ const S={get muted(){return muted},
  tune(m){ if(m===mode)return; mode=m; step=0; if(ac)next=now()+.15; }};
 const V={hana:420,riku:300,mori:350,goto:150,ban:170,umi:360,oka:175,leo:205,ana:320,ben:195,sumi:270,phantom:235,phantom2:250,akari:330,kai:250,mei:390,ken:215,sora:285,kagi:560};
 const fx={
+ snap(){const t=now(); noise(t,.045,.4,3200); noise(t+.09,.07,.25,1700); tone('triangle',1200,t+.14,.085,.09)},
  babble(w){ const f=(V[w]||300)*(.88+Math.random()*.3); tone(w==='kagi'?'triangle':'square',f,now(),.055,w==='kagi'?.09:.045,0,f*(.9+Math.random()*.25)); },
  tap(){tone('triangle',560,now(),.07,.16,0,760)}, page(){noise(now(),.14,.25,2600,.7);noise(now()+.08,.1,.15,3800,.8)},
  clue(){[659,880,1109,1319].forEach((f,i)=>tone('triangle',f,now()+i*.08,.35,.17))}, stamp(){tone('sine',160,now(),.2,.9,0,50);noise(now(),.06,.4,1500)},

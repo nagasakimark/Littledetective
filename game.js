@@ -36,26 +36,33 @@ function pose(i,n,x){
 function listen(i){
   i.classList.add('dim');
   i.classList.remove('react');
-  if(i.classList.contains('on') && ['talk','shout'].includes(i.dataset.pose))
+  if(i.classList.contains('on') && ['talk','shout','notes','lens','resolve','point'].includes(i.dataset.pose))
     pose(i,i.dataset.n,'normal');
 }
-function show(w,x){
+// Paired gestures (questions, proof and mistakes) must remain visible together.
+function show(w,x,paired=false){
   const n=real(w);
   if(n==='kagi')return;
   const left=n===S.who, i=$(left?'#left':'#right');
-  listen($(left?'#right':'#left'));
+  if(!paired)listen($(left?'#right':'#left'));
   pose(i,n,x);
   i.classList.add('on');
   i.classList.remove('dim','react');
   void i.offsetWidth;
   i.classList.add('react');
 }
-const clearCast=()=>{for(const i of[$('#left'),$('#right')])i.classList.remove('on','dim','mid','react','far')};
+const clearCast=()=>{for(const i of[$('#left'),$('#right')])i.classList.remove('on','dim','mid','react','far','miss')};
 function type(node,who,html,done){ node.innerHTML=html; const ls=[]; (function go(n){[...n.childNodes].forEach(c=>{ if(c.nodeType===3){const f=document.createDocumentFragment();[...c.textContent].forEach(ch=>{const s=el('span','ch');s.textContent=ch;ls.push(s);f.append(s)});c.replaceWith(f)}else go(c)})})(node);
   let i=0,over=false; const fin=()=>{if(over)return;over=true;clearInterval(t);ls.forEach(s=>s.classList.add('on'));done&&done()}; const t=setInterval(()=>{ if(!node.isConnected||i>=ls.length)return fin(); ls[i].classList.add('on'); if(i%2===0&&ls[i].textContent.trim())Snd.babble(who); i++; },34); return {fin,get over(){return over}}; }
 function line([w,x,t]){ return new Promise(res=>{ const my=run,n=real(w),box=$('#talk'); t=tr(t); const ja=isJa(t);
   box.hidden=false; box.className=(n==='kagi'?'cat ':'')+(ja?'ja':''); $('#who').textContent=NAMES[n][0]; $('#who').dataset.n=n; $('#next').classList.remove('on','nudge');
   if(n==='kagi'){$('#kagi').src=img('kagi_'+x);for(const i of[$('#left'),$('#right')])listen(i)} else show(w,x);
+  if(x==='panic')Snd.uhoh();
+  if(x==='notes')Snd.page();
+  if(x==='lens')Snd.lift();
+  if(x==='win')Snd.star(1);
+  if(x==='tell' && n==='ben')Snd.snap();
+  if(x==='tell' && ['mei','sumi'].includes(n))Snd.star(0);
   if(x==='shock')n==='kagi'?Snd.uhoh():Snd.hurt();
   const ty=type($('#words'),n,ja?t:eng(t),()=>$('#next').classList.add('on')),t0=Date.now();
   /* only the red arrow or the space bar moves the story on, so tapping words is always safe */
@@ -119,12 +126,12 @@ function ask(A){ return new Promise(res=>{ const G=S.grid[A.id||'a']=S.grid[A.id
   const faces=el('div','faces'),tray=el('div','tray'),bub=el('div','bubble'),qb=el('div','bubble q'); bub.hidden=qb.hidden=true; view(faces,bub,qb,tray);
   const drawFaces=()=>{faces.innerHTML='';if(A.who.length<2)return;A.who.forEach(p=>{const f=el('button',p===who?'on':'',`<span><img src="${img(real(p)+'_head')}" alt=""></span><b>${name(p)[0]}</b><i>${colsFor(p).map(c=>(G[p]||{})[c.q]!=null?'●':'○').join('')}</i>`);f.dataset.p=p;f.onclick=()=>{if(busy||p===who)return;who=p;hint=0;B.clear();Snd.page();meet()};faces.append(f)})};
   const B=builder(tray,A.groups,{end:'?',btn:'きく！',hint:help,send});
-  const meet=()=>{ bub.hidden=qb.hidden=true; $('#right').classList.remove('on'); show('me','normal'); setTimeout(()=>{if($('.tray')){show(who,'normal');$('#left').classList.remove('dim')}},60); drawFaces(); busy=false; B.draw(); };
+  const meet=()=>{ const my=run; bub.hidden=qb.hidden=true; $('#right').classList.remove('on'); show('me','normal'); setTimeout(()=>{if(my===run&&tray.isConnected){show(who,'normal');$('#left').classList.remove('dim')}},60); drawFaces(); busy=false; B.draw(); };
   function help(three){ hinted(); const c=left_(who); if(!c)return tip(`${name(who)[1]}には もう だいじな ことを きいたよ。ほかの 人にも きいて みよう！`,'happy'); const k=c.q.split(' '); hint++; const glow={}; k.slice(0,-1).forEach((x,i)=>glow[i]=x);
     if(hint<=2)return tip(c.hints[hint-1]); if(hint===3){tip(`「${k.slice(0,-1).map((x,i)=>tr(A.groups[i].find(t=>t[0]===x)[1])).join(' ')} …」を つかうよ。`);return B.draw(glow)} tip('ことばを 3つに しぼったよ。どれかな？');B.draw(glow,c.three); }
-  async function send(k,txt,pick){ busy=true; noTip(); const my=run,ans=A.a[k]; tray.classList.add('away'); show('me','talk'); $('#right').classList.remove('dim'); qb.hidden=false; bub.hidden=true;
-    await new Promise(r=>type(qb,S.who,eng(txt),r)); await wait(420); if(my!==run)return; show('me','normal');
-    const speak=async(x,t)=>{ show(who,x); $('#left').classList.remove('dim'); bub.hidden=false; await new Promise(r=>type(bub,real(who),eng(tr(t)),r)); await wait(500); };
+  async function send(k,txt,pick){ busy=true; noTip(); const my=run,ans=A.a[k]; tray.classList.add('away'); show('me',S.q%3===2?'notes':'talk'); $('#right').classList.remove('dim'); qb.hidden=false; bub.hidden=true;
+    await new Promise(r=>type(qb,S.who,eng(txt),r)); await wait(420); if(my!==run)return; show('me',S.q%3===1?'lens':'normal');
+    const speak=async(x,t)=>{ show(who,x,true); bub.hidden=false; await new Promise(r=>type(bub,real(who),eng(tr(t)),r)); await wait(500); };
     if(!ans){ Snd.silly(); await speak('puzzled' in (A.no||{})?'normal':real(who)===pal()?'stuck':real(who)==='phantom'?'normal':'puzzled','Sorry?'); if(my!==run)return; const th=el('div','think',`${A.groups.at(-1).find(t=>t[0]===pick.at(-1))[2]}<i>？</i>`); $('#view').append(th); tip(A.bad[k]||A.bad[pick[0]]||'ことばの くみあわせを かえて みよう。'); await wait(1700); th.remove(); if(my!==run)return; busy=false; B.drop(A.groups.length-1); return B.draw(); }
     const an=ans[who]; if(!S.log.some(l=>l[0]===who&&l[1]===txt)){S.q++;S.log.push([who,txt,tr(an[1])]);save()} nm(); await speak(...an); if(my!==run)return;
     const c=A.cols.find(c=>c.q===k&&who in c.v),nt=(A.note||{})[k+' '+who]; B.clear(); hint=0;
@@ -145,27 +152,59 @@ function choose(d){ return new Promise(res=>{ clearCast(); stepName(`<b>${d.name
 
 /* ---------- STEP: state (find the lie) ---------- */
 function state(d){ return new Promise(res=>{ clearCast(); $('#game').classList.add('hot'); Snd.tune('tense'); $('#hearts').hidden=false; hearts(); stepName(`<b>⚡ ${d.name||'ウソを 見つける'}</b>`); let i=0,hint=0,busy=false; const p=el('div','state'); view(p); const face=x=>{show(d.who,x);$('#right').classList.add('mid')};
-  function draw(more){ const s=d.lines[i]; face(more?'talk':s.face||'talk'); p.innerHTML=`<div class="say ${more?'more':''}"><small>${i+1} / ${d.lines.length}</small><p></p></div><div class="ctl"><button class="pv" ${i?'':'disabled'}>◀</button><button class="press"><b lang="en">Really?</b><i>もっと きく</i></button><button class="ev">🔎 しょうこを 見せる</button><button class="hp"><img src="${hpic()}" alt=""></button><button class="nx" ${i<d.lines.length-1?'':'disabled'}>▶</button></div>`;
+  // Pressure depends on how many statements were pressed, never which one is false.
+  const pressed=new Set();
+  function draw(more){
+    const s=d.lines[i];
+    if(more)pressed.add(i);
+    const reaction=d.reaction||'tell';
+    if(more && pressed.size>1 && d.who==='ben')Snd.snap();
+    face(more ? (pressed.size>1?reaction:'talk') : (s.face||'talk'));
+    p.innerHTML=`<div class="say ${more?'more':''}"><small>${i+1} / ${d.lines.length}</small><p></p></div><div class="ctl"><button class="pv" ${i?'':'disabled'}>◀</button><button class="press"><b lang="en">Really?</b><i>もっと きく</i></button><button class="ev">🔎 しょうこを 見せる</button><button class="hp"><img src="${hpic()}" alt=""></button><button class="nx" ${i<d.lines.length-1?'':'disabled'}>▶</button></div>`;
     type(p.querySelector('.say p'),real(d.who),eng(tr(more?s.more:s.say))); p.querySelector('.pv').onclick=()=>{if(busy)return;i--;Snd.page();draw()}; p.querySelector('.nx').onclick=()=>{if(busy)return;i++;Snd.page();draw()}; p.querySelector('.press').onclick=()=>{if(!busy){Snd.tap();draw(!more)}}; p.querySelector('.hp').onclick=()=>{hinted();tip(d.hints[Math.min(hint++,d.hints.length-1)])}; p.querySelector('.ev').onclick=()=>{if(!busy)evid()}; }
   function evid(){ noTip(); Snd.page(); const o=$('#over'); o.innerHTML=`<div class="book pickC"><nav><h3>「${eng(tr(d.lines[i].say))}」 に 見せる しょうこは？</h3><button class="x">✕ もどる</button></nav><section><div class="cards ${S.clues.length>6?'many':''}">${S.clues.map(k=>`<div class="clue btn" data-k="${k}">${clueCard(k).replace(/<\/div>$/,'<button>これ！</button></div>')}</div>`).join('')}</div></section></div>`; o.querySelector('.x').onclick=()=>{o.innerHTML='';Snd.page()}; o.querySelectorAll('.clue button').forEach(b=>b.onclick=()=>{o.innerHTML='';present(b.closest('.clue').dataset.k)}); }
   async function present(k){ const my=run,s=d.lines[i]; busy=true;
-    if(s.clue&&[].concat(s.clue).includes(k)){ noTip(); view(); Snd.tune(''); await cutIn(); if(my!==run)return; $('#hearts').hidden=true; $('#game').classList.remove('hot'); res(); return }
-    S.hearts--; S.lost++; save(); hearts(); Snd.hurt(); shake(); face('happy'); p.querySelector('.say p').innerHTML=eng('No, no, no!');
-    if(S.hearts<=0){ await wait(900); if(my!==run)return; await line([helper(),helper()==='kagi'?'shock':'stuck','ハートが なくなっちゃった！ でも だいじょうぶ。ノートは のこって いるよ。もういちど はじめから よんで みよう。']); $('#talk').hidden=true; S.hearts=FULL; save(); hearts(); i=0; busy=false; return draw(); }
-    tip(s.clue?'その しょうこじゃ ないみたい。でも、その ことばは あやしい…！':'その ことばは、しょうこと あって いるか かんけい ないみたい。'); await wait(1500); if(my!==run)return; busy=false; draw(); }
+    if(s.clue&&[].concat(s.clue).includes(k)){ noTip(); view(); Snd.tune(''); await cutIn(d,k); if(my!==run)return; $('#hearts').hidden=true; $('#game').classList.remove('hot'); res(); return }
+    S.hearts--; S.lost++; save(); hearts(); Snd.hurt(); shake(); face('happy'); show('me',S.lost%2?'panic':'stuck',true); $('#left').classList.add('miss'); p.querySelector('.say p').innerHTML=eng('No, no, no!');
+    await wait(800);
+    if(my!==run)return;
+    $('#left').classList.remove('on','miss');
+    if(S.hearts<=0){ await line([helper(),helper()==='kagi'?'shock':'stuck','ハートが なくなっちゃった！ でも だいじょうぶ。ノートは のこって いるよ。もういちど はじめから よんで みよう。']); if(my!==run)return; $('#talk').hidden=true; S.hearts=FULL; save(); hearts(); i=0; busy=false; return draw(); }
+    tip(s.clue?'その しょうこじゃ ないみたい。でも、その ことばは あやしい…！':'その ことばは、しょうこと あって いるか かんけい ないみたい。'); await wait(900); if(my!==run)return; busy=false; draw(); }
   draw(); if(d.tip!==0)tip(d.tip||'◀ ▶ で ことばを よんで、ウソの ことばに しょうこを 見せよう！'); }); }
-async function cutIn(){ const c=$('#cut'); c.innerHTML=`<div class="band ${S.who}"><img src="${img(S.who+'_shout')}" alt=""></div><h1 lang="en"><span>REALLY?!</span></h1>`; c.hidden=false; Snd.slam(); shake(); await wait(1750); c.hidden=true; c.innerHTML=''; $('#right').classList.remove('mid'); }
+// Keep the selected clue between the two actors so the payoff shows what worked.
+async function cutIn(d,k){
+  const c=$('#cut'),my=run,round=d.reaction==='grip'?1:d.who==='phantom2'?2:0;
+  const [gesture,words]=C.no===10
+    ? [['notes','Look!'],['shout','Really?!'],['point','Got it!']][round]
+    : [['point','Really?!'],['notes','Look!'],['shout','Wait!']][(C.no-1)%3];
+  const witness=d.reaction||(d.who==='phantom'?'shock':'tell');
+  c.innerHTML=`<div class="reveal ${S.who}">
+    <img class="presenter" src="${img(S.who+'_'+gesture)}" alt="">
+    <img class="witness" src="${img(real(d.who)+'_'+witness)}" alt="">
+    <img class="exhibit" src="${cpic(k)}" alt="">
+    <strong lang="en">${words}</strong></div>`;
+  c.hidden=false;
+  Snd.slam(); shake();
+  await wait(630);
+  if(my!==run)return;
+  if(d.who==='ben')Snd.snap();else Snd.stamp();
+  await wait(1450);
+  if(my!==run)return;
+  c.hidden=true; c.innerHTML=''; clearCast();
+}
+
 
 /* ---------- STEP: explain ---------- */
-function explain(d){ return new Promise(res=>{ clearCast(); show('me','talk'); show(d.who,d.face||'sorry'); $('#left').classList.remove('dim'); stepName('<b>✏️ えいごで せつめい する</b>'); const done=[]; let hint=0; const tray=el('div','tray'),list=el('div','proof'); view(list,tray);
+function explain(d){ return new Promise(res=>{ clearCast(); show('me','notes'); show(d.who,d.face||'sorry',true); stepName('<b>✏️ えいごで せつめい する</b>'); const done=[]; let hint=0; const tray=el('div','tray'),list=el('div','proof'); view(list,tray);
   const slots=()=>{list.innerHTML=Array.from({length:d.n},(_,i)=>`<p class="${done[i]?'ok':''}">${done[i]?eng(done[i][1]):`${d.n>1?i+1+'. ':''}…`}</p>`).join('')};
-  const B=builder(tray,d.groups,{end:'.',btn:'いう！',hint(){hinted();tip(d.hints[Math.min(hint++,d.hints.length-1)])},async send(k,t){ const my=run; if(!d.ok.includes(k)||done.some(x=>x[0]===k)){Snd.no();tip(done.some(x=>x[0]===k)?'それは もう いったよ。もう 1つ あるね。':(d.bad||{})[k]||d.no);B.clear();return B.draw()} noTip();done.push([k,t]);Snd.stamp();shake();show('me','shout');show(d.who,d.hit||'shock');$('#left').classList.remove('dim');B.clear();B.draw();slots();if(done.length===d.n){tray.remove();await wait(1700);if(my!==run)return;view();res()} }});
+  const B=builder(tray,d.groups,{end:'.',btn:'いう！',hint(){hinted();tip(d.hints[Math.min(hint++,d.hints.length-1)])},async send(k,t){ const my=run; if(!d.ok.includes(k)||done.some(x=>x[0]===k)){Snd.no();tip(done.some(x=>x[0]===k)?'それは もう いったよ。もう 1つ あるね。':(d.bad||{})[k]||d.no);B.clear();return B.draw()} noTip();done.push([k,t]);Snd.stamp();shake();show('me',done.length===d.n?'resolve':'shout');show(d.who,d.hit||(done.length===d.n?'shock':'tell'),true);B.clear();B.draw();slots();if(done.length===d.n){tray.remove();await wait(1700);if(my!==run)return;view();res()} }});
   slots(); B.draw(); if(d.tip)tip(d.tip); }); }
 
 /* ---------- STEP: letter card, end ---------- */
 function letter(){ return new Promise(res=>{ clearCast(); Snd.clue(); const b=$('#card'); b.hidden=false; b.innerHTML=`<div class="big phantom"><button class="flip"><span class="fr"><img src="${img('card_letter')}" alt=""></span><span class="bk" lang="en">${C.letter}</span></button><p>カードを めくって みよう</p></div>`; let f=0; b.querySelector('.flip').onclick=async e=>{ if(f)return; f=1; e.currentTarget.classList.add('on'); Snd.uhoh(); b.querySelector('p').textContent=C.no===1?`「${C.letter}」…？ これは だれからの メッセージだろう？`:`ファントムの 文字は「${C.letter}」！`; const g=el('button','go','つぎへ ▶'); await wait(900); b.querySelector('.big').append(g); g.onclick=()=>{b.hidden=true;res()} }; }); }
 const got=()=>Object.keys(P.done).map(n=>CASES[n]?.letter).filter(Boolean);
-async function end(){ clearCast(); stepName(''); Snd.tune('happy'); show('me','happy'); const few=C.few,st=[1,S.lost===0,few?S.q<=few:S.h<=3],n=st.filter(Boolean).length; P.done[C.no]=Math.max(n,P.done[C.no]||0); P.save=null; keep(); const L=got();
+async function end(){ clearCast(); stepName(''); Snd.tune('happy'); show('me',S.lost===0?'win':'happy'); const few=C.few,st=[1,S.lost===0,few?S.q<=few:S.h<=3],n=st.filter(Boolean).length; P.done[C.no]=Math.max(n,P.done[C.no]||0); P.save=null; keep(); const L=got();
   const v=el('div','end',`<h1 lang="en">${C.no===10?'THE END':'CASE CLOSED!'}</h1><h2>じけん ${C.no}「${C.ja}」 かいけつ！</h2><ul>${[['じけんを かいけつ した',''],['ハートを 1つも なくさなかった',''],few?[`しつもん ${few}こ までで かいけつ`,`${S.q}こ`]:['ヒント 3かい までで かいけつ',`${S.h}かい`]].map((r,i)=>`<li class="${st[i]?'':'off'}"><i>★</i>${r[0]}<small>${r[1]}</small></li>`).join('')}</ul><div class="used"><b>きょう つかった えいご</b>${C.used.map(u=>`<p>${eng(u)}</p>`).join('')}</div>${C.no===10?`<div class="dream">${S.pick?S.pick[0]+' '+eng(`I want to be ${S.pick[1]}!`):''}</div>`:`<div class="letters">${Array.from({length:9},(_,i)=>`<span class="${L[i]?'got':''}">${L[i]||'?'}</span>`).join('')}</div>`}<div class="bt"><button class="again">もういちど</button><button class="brd">じけんを えらぶ</button>${CASES[C.no+1]?'<button class="nxt">つぎの じけん ▶</button>':''}</div>`); view(v);
   v.querySelectorAll('li').forEach((l,i)=>setTimeout(()=>{l.classList.add('in');if(st[i])Snd.star(i)},500+i*450)); v.querySelector('.again').onclick=()=>begin(C.no); v.querySelector('.brd').onclick=board; const nx=v.querySelector('.nxt'); if(nx)nx.onclick=()=>begin(C.no+1); confetti(); }
 function confetti(){ const c=el('div','conf'); for(let i=0;i<50;i++){const p=el('i');Object.assign(p.style,{left:Math.random()*100+'%',background:['#e8505b','#ffc531','#4b9be0','#58b368','#fff'][i%5],animationDelay:Math.random()*2+'s',animationDuration:2.6+Math.random()*2+'s'});c.append(p)} $('#game').insertBefore(c,$('#cast')); setTimeout(()=>c.remove(),7000); }
@@ -176,8 +215,27 @@ const QUIET=['bg','party','tune','helper','drop','get'];
 async function begin(no,sv){ reset(); C=CASES[no]; S=sv||{who:P.who,no,i:0,clues:[],grid:{},log:[],hearts:FULL,lost:0,q:0,h:0,helper:'kagi',bg:C.bg}; const my=run; setBg(S.bg); preload(); Snd.start(); Snd.tune('look'); if(!sv)await caseCard(); if(my!==run)return;
   for(;S.i<C.flow.length;S.i++){ const st=C.flow[S.i],k=Object.keys(st)[0]; save(); if(k==='talk')stepName('<b>📖 おはなし</b>'); $('#hearts').hidden=k!=='state'; $('#bNote').hidden=!S.clues.length&&!S.log.length; await DO[k](st[k]); if(my!==run)return; if(!QUIET.includes(k))noTip(); if(k==='state')Snd.tune('look'); } end(); }
 async function caseCard(){ const c=$('#card'); c.hidden=false; c.innerHTML=`<div class="case"><small lang="en">CASE ${C.no}</small><h1 lang="en">${C.en}</h1><p>${C.ja}</p><img src="${img('card_'+C.pic)}" alt=""></div>`; Snd.clue(); await wait(2300); c.hidden=true; }
-function preload(){ const s=new Set(); for(const st of C.flow)for(const l of st.talk||[])if(l[0]!=='kagi'){s.add(real(l[0])+'_'+l[1]);s.add(real(l[0])+'_normal')}else s.add('kagi_'+l[1]); for(const x of['normal','talk','shout','happy'])s.add(S.who+'_'+x); C.flow.forEach(st=>{(st.ask?.who||[]).forEach(p=>['normal','talk','happy'].forEach(x=>s.add(real(p)+'_'+x)));if(st.bg)s.add('bg_'+st.bg)}); s.forEach(n=>{new Image().src=img(n)}); }
-function reset(){ run++; line.off&&line.off(); clearCast(); noTip(); view(); $('#over').innerHTML=''; $('#cut').hidden=$('#card').hidden=$('#talk').hidden=true; $('#desk').hidden=true; $('#room').innerHTML=''; $('#room').className=''; $('#room').onpointerdown=$('#room').onpointermove=null; $('#game').className=''; $('#hearts').hidden=true; document.querySelectorAll('.conf,.pop').forEach(e=>e.remove()); }
+function preload(){
+  const s=new Set(['normal','talk','shout','happy','win','notes','panic','point','resolve','lens'].map(x=>S.who+'_'+x));
+  for(const st of C.flow){
+    for(const [w,x] of st.talk||[]){
+      s.add(real(w)+'_'+x);
+      s.add(real(w)+'_normal');
+    }
+    for(const p of st.ask?.who||[]){
+      for(const x of ['normal','talk','happy',...Object.values(st.ask.a).map(a=>a[p]?.[0]).filter(Boolean)])
+        s.add(real(p)+'_'+x);
+    }
+    if(st.state){
+      const n=real(st.state.who);
+      for(const x of ['happy','shock','talk','tell',st.state.reaction].filter(Boolean))s.add(n+'_'+x);
+    }
+    if(st.bg)s.add('bg_'+st.bg);
+  }
+  s.forEach(n=>{new Image().src=img(n)});
+}
+
+function reset(){ run++; line.off&&line.off(); clearCast(); noTip(); view(); $('#over').innerHTML=''; $('#cut').innerHTML=''; $('#cut').hidden=$('#card').hidden=$('#talk').hidden=true; $('#desk').hidden=true; $('#room').innerHTML=''; $('#room').className=''; $('#room').onpointerdown=$('#room').onpointermove=null; $('#game').className=''; $('#hearts').hidden=true; document.querySelectorAll('.conf,.pop').forEach(e=>e.remove()); }
 
 /* ---------- title and case board ---------- */
 const snd=()=>$('#bSound').textContent=Snd.muted?'🔇':'🔊';
