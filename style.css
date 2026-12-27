@@ -22,7 +22,21 @@ button:focus-visible{outline:.35rem solid #2f74b3;outline-offset:.2rem}
 #left{left:8rem;transform:translateX(-3rem)}#left.on{transform:none}
 #right{right:22rem;transform:translateX(3rem)}#right.on{transform:none}
 #right.mid{right:calc(50% - 20rem);height:58rem!important}
-#cast img.hop{animation:hop .28s}@keyframes hop{40%{translate:0 -1.2rem}}
+/* Both detectives are drawn facing left. Mirror only the player. */
+#left,.band img{scale:-1 1}
+#cast img{transform-origin:50% 100%;--away:1}
+#left{--away:-1}
+#cast img.react[data-pose=talk]{animation:hop .24s}
+#cast img.react[data-pose=happy]{animation:cheer .42s}
+#cast img.react[data-pose=shock]{animation:recoil .34s}
+#cast img.react[data-pose=shout]{animation:point .32s}
+#cast img.react:is([data-pose=stuck],[data-pose=sad],[data-pose=sorry]){animation:bow .52s}
+@keyframes recoil{25%{translate:calc(var(--away)*3rem) -1.5rem}60%{translate:calc(var(--away)*1rem) 0}}
+@keyframes point{24%{translate:calc(var(--away)*-4rem) 0}60%{translate:calc(var(--away)*-2rem) 0}}
+@keyframes cheer{28%{translate:0 -2rem}54%{translate:0 0}75%{translate:0 -.7rem}}
+@keyframes bow{50%{translate:0 1.6rem}}
+@media(prefers-reduced-motion:reduce){#cast img,#talk #kagi,#cut *{animation:none!important;transition:none!important}}
+@keyframes hop{40%{translate:0 -1.2rem}}
 /* tapping words */
 .w{border-bottom:.22rem dotted rgba(47,116,179,.55);cursor:pointer;border-radius:.4rem}.w:hover{background:#ffe9a8}
 .w.look{background:var(--yel);animation:pulse .8s infinite}
@@ -109,7 +123,7 @@ button:focus-visible{outline:.35rem solid #2f74b3;outline-offset:.2rem}
 #cut{z-index:40;background:rgba(16,18,36,.75);overflow:hidden}
 .band{position:absolute;left:-5%;right:-5%;top:50%;height:27rem;margin-top:-13.5rem;overflow:hidden;border:.7rem solid #fff;border-width:.7rem 0;transform:rotate(-3deg);animation:band .22s;background:repeating-linear-gradient(100deg,#b5262f 0 3rem,#d23c44 3rem 5rem,#e8606a 5rem 6rem,#c22f39 6rem 10rem)}
 .band.kai{background:repeating-linear-gradient(100deg,#e09a12 0 3rem,#f5bb2e 3rem 5rem,#ffd968 5rem 6rem,#eda91d 6rem 10rem)}
-.band img{position:absolute;width:92rem;left:12rem;top:-25.5rem;animation:slide 1.7s linear}@keyframes band{from{transform:rotate(-3deg) scaleY(0)}}@keyframes slide{from{translate:-7rem 0}to{translate:3rem 0}}
+.band img{position:absolute;width:56rem;left:14rem;top:-16rem;animation:slide 1.7s linear}@keyframes band{from{transform:rotate(-3deg) scaleY(0)}}@keyframes slide{from{translate:-7rem 0}to{translate:3rem 0}}
 #cut h1{position:absolute;right:5rem;top:50%;margin-top:-7rem;font:13rem/1 Lilita;color:#fff;-webkit-text-stroke:.5rem var(--ink);paint-order:stroke fill;text-shadow:0 1rem 0 var(--ink);transform:rotate(-5deg)}#cut h1 span{display:block;animation:slam .3s .12s both}@keyframes slam{from{transform:scale(4);opacity:0}70%{transform:scale(.92);opacity:1}}
 .shake{animation:shk .4s}@keyframes shk{20%{translate:-1rem .5rem}40%{translate:1rem -.6rem}60%{translate:-.7rem -.4rem}80%{translate:.5rem .4rem}}
 /* explain, boxes */

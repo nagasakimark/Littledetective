@@ -27,13 +27,35 @@ let popT; function wordCard(e,k){ document.querySelectorAll('.pop').forEach(x=>x
 document.addEventListener('click',e=>{ Snd.start(); const w=e.target.closest('.w'); if(w){e.stopPropagation();e.preventDefault();wordCard(w,w.dataset.k)} else document.querySelectorAll('.pop').forEach(x=>x.remove()); },true);
 
 /* ---------- people on the stage ---------- */
-function show(w,x){ const n=real(w); if(n==='kagi')return; const left=n===S.who,i=left?$('#left'):$('#right'),src=img(n+'_'+x); if(!i.src.endsWith(src))i.src=src; i.dataset.n=n; i.classList.add('on'); i.classList.remove('hop'); void i.offsetWidth; i.classList.add('hop'); $('#left').classList.toggle('dim',!left); $('#right').classList.toggle('dim',left); }
-const clearCast=()=>{for(const i of[$('#left'),$('#right')])i.classList.remove('on','dim','mid')};
+function pose(i,n,x){
+  const src=img(n+'_'+x);
+  if(i.getAttribute('src')!==src)i.src=src;
+  i.dataset.n=n;
+  i.dataset.pose=x;
+}
+function listen(i){
+  i.classList.add('dim');
+  i.classList.remove('react');
+  if(i.classList.contains('on') && ['talk','shout'].includes(i.dataset.pose))
+    pose(i,i.dataset.n,'normal');
+}
+function show(w,x){
+  const n=real(w);
+  if(n==='kagi')return;
+  const left=n===S.who, i=$(left?'#left':'#right');
+  listen($(left?'#right':'#left'));
+  pose(i,n,x);
+  i.classList.add('on');
+  i.classList.remove('dim','react');
+  void i.offsetWidth;
+  i.classList.add('react');
+}
+const clearCast=()=>{for(const i of[$('#left'),$('#right')])i.classList.remove('on','dim','mid','react','far')};
 function type(node,who,html,done){ node.innerHTML=html; const ls=[]; (function go(n){[...n.childNodes].forEach(c=>{ if(c.nodeType===3){const f=document.createDocumentFragment();[...c.textContent].forEach(ch=>{const s=el('span','ch');s.textContent=ch;ls.push(s);f.append(s)});c.replaceWith(f)}else go(c)})})(node);
   let i=0,over=false; const fin=()=>{if(over)return;over=true;clearInterval(t);ls.forEach(s=>s.classList.add('on'));done&&done()}; const t=setInterval(()=>{ if(!node.isConnected||i>=ls.length)return fin(); ls[i].classList.add('on'); if(i%2===0&&ls[i].textContent.trim())Snd.babble(who); i++; },34); return {fin,get over(){return over}}; }
 function line([w,x,t]){ return new Promise(res=>{ const my=run,n=real(w),box=$('#talk'); t=tr(t); const ja=isJa(t);
   box.hidden=false; box.className=(n==='kagi'?'cat ':'')+(ja?'ja':''); $('#who').textContent=NAMES[n][0]; $('#who').dataset.n=n; $('#next').classList.remove('on','nudge');
-  if(n==='kagi'){$('#kagi').src=img('kagi_'+x);for(const i of[$('#left'),$('#right')])i.classList.add('dim')} else show(w,x);
+  if(n==='kagi'){$('#kagi').src=img('kagi_'+x);for(const i of[$('#left'),$('#right')])listen(i)} else show(w,x);
   if(x==='shock')n==='kagi'?Snd.uhoh():Snd.hurt();
   const ty=type($('#words'),n,ja?t:eng(t),()=>$('#next').classList.add('on')),t0=Date.now();
   /* only the red arrow or the space bar moves the story on, so tapping words is always safe */
@@ -46,7 +68,7 @@ function line([w,x,t]){ return new Promise(res=>{ const my=run,n=real(w),box=$('
 async function talk(ls){ for(const l of ls)await line(l); $('#talk').hidden=true; }
 
 /* ---------- the helper (Kagi, or your partner when Kagi is gone) ---------- */
-const helper=()=>S.helper==='pal'?pal():'kagi', hpic=x=>helper()==='kagi'?img('kagi_'+(x||'normal')):img(helper()+'_head');
+const helper=()=>S.helper==='pal'?pal():'kagi', hpic=x=>helper()==='kagi'?img('kagi_'+(x||'normal')):img(helper()+(['happy','shock'].includes(x)?'_'+x:'')+'_head');
 const hintBtn=()=>`<button class="kagiBtn ${helper()==='kagi'?'':'face'}"><img src="${hpic()}" alt=""><b>ヒント</b></button>`, hinted=()=>{S.h++;save()};
 let tipT; function tip(t,x='normal',stay){ noTip(); const b=el('div','tip',`<img src="${hpic(x)}" alt=""><p>${tr(t)}</p>`); $('#game').append(b); Snd.babble(helper()); if(b.querySelector('.w')){const x=el('button','tx','✕');x.onclick=()=>b.remove();b.append(x)}else b.onclick=()=>b.remove(); clearTimeout(tipT); if(!stay)tipT=setTimeout(()=>b.remove(),Math.max(4200,t.length*150)); }
 const noTip=()=>document.querySelectorAll('.tip').forEach(e=>e.remove());
@@ -154,7 +176,7 @@ const QUIET=['bg','party','tune','helper','drop','get'];
 async function begin(no,sv){ reset(); C=CASES[no]; S=sv||{who:P.who,no,i:0,clues:[],grid:{},log:[],hearts:FULL,lost:0,q:0,h:0,helper:'kagi',bg:C.bg}; const my=run; setBg(S.bg); preload(); Snd.start(); Snd.tune('look'); if(!sv)await caseCard(); if(my!==run)return;
   for(;S.i<C.flow.length;S.i++){ const st=C.flow[S.i],k=Object.keys(st)[0]; save(); if(k==='talk')stepName('<b>📖 おはなし</b>'); $('#hearts').hidden=k!=='state'; $('#bNote').hidden=!S.clues.length&&!S.log.length; await DO[k](st[k]); if(my!==run)return; if(!QUIET.includes(k))noTip(); if(k==='state')Snd.tune('look'); } end(); }
 async function caseCard(){ const c=$('#card'); c.hidden=false; c.innerHTML=`<div class="case"><small lang="en">CASE ${C.no}</small><h1 lang="en">${C.en}</h1><p>${C.ja}</p><img src="${img('card_'+C.pic)}" alt=""></div>`; Snd.clue(); await wait(2300); c.hidden=true; }
-function preload(){ const s=new Set(); for(const st of C.flow)for(const l of st.talk||[])if(l[0]!=='kagi')s.add(real(l[0])+'_'+l[1]);else s.add('kagi_'+l[1]); for(const x of['normal','talk','shout','happy'])s.add(S.who+'_'+x); C.flow.forEach(st=>{(st.ask?.who||[]).forEach(p=>['normal','talk','happy'].forEach(x=>s.add(real(p)+'_'+x)));if(st.bg)s.add('bg_'+st.bg)}); s.forEach(n=>{new Image().src=img(n)}); }
+function preload(){ const s=new Set(); for(const st of C.flow)for(const l of st.talk||[])if(l[0]!=='kagi'){s.add(real(l[0])+'_'+l[1]);s.add(real(l[0])+'_normal')}else s.add('kagi_'+l[1]); for(const x of['normal','talk','shout','happy'])s.add(S.who+'_'+x); C.flow.forEach(st=>{(st.ask?.who||[]).forEach(p=>['normal','talk','happy'].forEach(x=>s.add(real(p)+'_'+x)));if(st.bg)s.add('bg_'+st.bg)}); s.forEach(n=>{new Image().src=img(n)}); }
 function reset(){ run++; line.off&&line.off(); clearCast(); noTip(); view(); $('#over').innerHTML=''; $('#cut').hidden=$('#card').hidden=$('#talk').hidden=true; $('#desk').hidden=true; $('#room').innerHTML=''; $('#room').className=''; $('#room').onpointerdown=$('#room').onpointermove=null; $('#game').className=''; $('#hearts').hidden=true; document.querySelectorAll('.conf,.pop').forEach(e=>e.remove()); }
 
 /* ---------- title and case board ---------- */
