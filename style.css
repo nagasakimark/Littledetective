@@ -171,13 +171,20 @@ button:focus-visible{outline:.35rem solid #2f74b3;outline-offset:.2rem}
 .reveal.kai{--accent:#ed9f10}
 .reveal::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 5deg at 50% 57%,#fff2 0deg 2deg,transparent 2deg 8deg);mask-image:radial-gradient(ellipse,transparent 12%,black 73%)}
 .reveal img{position:absolute;object-fit:contain}
-.reveal .presenter,.reveal .witness{bottom:0;height:95%;object-position:center bottom;filter:drop-shadow(.5rem 0 white) drop-shadow(-.5rem 0 white)}
+.reveal .presenter,.reveal .beforeProof,.reveal .witness{bottom:0;height:95%;object-position:center bottom;filter:drop-shadow(.5rem 0 white) drop-shadow(-.5rem 0 white)}
 .reveal .presenter{width:45%;left:0;scale:-1 1;animation:charge .34s cubic-bezier(.2,.8,.2,1.2) both}
-.reveal .witness{right:1%;width:39%;animation:doubleTake .48s .62s both}
+.reveal .beforeProof,.reveal .witness{right:1%;width:39%}
+.reveal:not(.impact) .witness,.reveal:not(.impact) .shockMark,.impact .beforeProof{visibility:hidden}
+.reveal .beforeProof{animation:holdBreath .63s ease-out both}
+.impact .witness{animation:doubleTake .48s both}
+.impact .shockMark{position:absolute;right:3%;top:6%;rotate:14deg;color:var(--yel);font:bold 10rem/1 var(--english);-webkit-text-stroke:.8rem var(--ink);paint-order:stroke fill;animation:evidenceStamp .23s both}
+.impact::before{animation:rush .43s ease-out}
+@keyframes holdBreath{from{scale:.94}to{scale:1.04}}
+@keyframes rush{from{scale:.55;opacity:.1}50%{opacity:1}to{scale:1.14}}
 .reveal .exhibit{width:19%;height:36%;padding:1rem;left:40.5%;top:48%;background:var(--cream);border:.45rem solid var(--ink);border-radius:1rem;box-shadow:.8rem .9rem 0 var(--ink);rotate:6deg;animation:evidenceStamp .28s .37s both}
 .reveal strong{position:absolute;left:50%;top:20%;translate:-50% -50%;rotate:-6deg;white-space:nowrap;color:white;font:11rem/1 var(--english);text-transform:uppercase;-webkit-text-stroke:.55rem var(--ink);paint-order:stroke fill;text-shadow:0 .9rem 0 var(--ink);animation:evidenceStamp .26s .12s both}
 @keyframes charge{from{translate:-80% 0}70%{translate:4% 0}}
-@keyframes doubleTake{0%{translate:85% 0;opacity:0}45%{translate:-6% 0;opacity:1}70%{translate:5% 5%}}
+@keyframes doubleTake{0%{scale:1.04}30%{translate:9% -4%;rotate:5deg}65%{translate:-4% 5%;rotate:-3deg}}
 @keyframes evidenceStamp{from{scale:2;opacity:0}70%{scale:.9;opacity:1}}
 #cast #left.miss{left:1rem;height:50rem}
 #cast .react:is([data-pose=notes],[data-pose=lens],[data-pose=tell]){animation:hop .32s}
@@ -277,3 +284,52 @@ button:focus-visible{outline:.35rem solid #2f74b3;outline-offset:.2rem}
 .faces b{white-space:nowrap}.hidebar{top:7rem;bottom:auto}#game:has(.hidebar) .tip{top:19rem}
 #talk .ja #words{line-height:1.5}
 #game:has(.anag) .tip,#game:has(.five) .tip,#game:has(.match) .tip{top:7.6rem;bottom:auto;left:50%;transform:translateX(-50%)}
+
+/* Fieldwork and the stamp book */
+#step button,.stampEnd,.album button{background:var(--yel);border:var(--b);border-radius:1rem;padding:.25rem 1.2rem;white-space:nowrap}
+#step .hunt span{font-size:2.2rem}
+#step .moveOn,.album button{color:#fff;background:var(--navy)}
+#room.searching .spot:not(.key,.done){outline:.4rem dashed var(--yel);outline-offset:-.5rem;background:#ffcb3d30}
+.dust{position:relative;display:grid;grid-template:repeat(4,1fr)/repeat(6,1fr);width:45rem;height:30rem;margin:1rem auto;border:var(--b);border-radius:1.6rem;overflow:hidden;touch-action:none;cursor:crosshair;background:white}
+.dust img{position:absolute;width:100%;height:100%;object-fit:contain}
+.dust i{position:relative;background:radial-gradient(#dbc6a1 18%,transparent 20%) 0 0/1.4rem 1.4rem,#b69a76;transition:opacity .2s}
+.dust .clean,.dust.clear i{opacity:0}
+.dust::after{content:"✦";position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;font-size:10rem;color:white;text-shadow:0 .5rem var(--ink)}
+.dust:has(.clean)::after{display:none}
+.prize i,.album i{font-style:normal;display:grid;place-items:center;background:#fff2bf;border:.4rem double #9c5119;border-radius:50%}
+.prize i{width:16rem;height:16rem;font-size:9rem;margin:1.5rem auto;animation:evidenceStamp .35s both}
+.prize b,.prize p{font-size:3rem}
+.stampEnd{position:absolute;right:calc(100% + 3rem);bottom:2rem;font-size:2.4rem;box-shadow:var(--sh);rotate:-4deg}
+.album{width:min(126rem,96%);background:var(--cream);border:var(--b);padding:1.6rem 2rem 2rem;border-radius:2.4rem;box-shadow:var(--sh)}
+.album header{display:flex;align-items:center;gap:2rem;margin-bottom:1.2rem;color:var(--navy)}
+.album header button{margin-left:auto}
+.album>div{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.album article{display:flex;align-items:center;gap:1rem;padding:.7rem;background:#eee6d7;border:.25rem dashed #b6a58b;border-radius:1.4rem;height:10.6rem;line-height:1.15}
+.album i{flex:none;width:7rem;height:7rem;font-size:4rem;background:#ddd2bd;border-color:#b8a88d;color:#766956;overflow:hidden}
+.album img{width:100%;height:100%;object-fit:contain}
+.album b{font-size:2.35rem;color:var(--navy)}
+.album p{font-size:1.8rem;margin-top:.35rem}
+.album [lang=en]{font-weight:700}
+.album .earned{background:white;border:var(--b);box-shadow:0 .35rem #dfbd84}
+.earned i{background:#ffe498;border-color:#99501c;rotate:-8deg}
+
+/* Hold the exact quotation and evidence for readers of all speeds. */
+.compare{position:absolute;bottom:1.6rem;left:50%;translate:-50% 0;display:flex;align-items:center;gap:1rem}
+.compare section{background:white;border:.4rem solid var(--ink);box-shadow:.5rem .55rem var(--ink);border-radius:1.6rem;padding:.5rem 1.6rem 1rem;width:48rem;line-height:1.18;animation:splitIn .32s both}
+.compare section:last-of-type{--from:50%;animation-delay:.11s}
+.compare small{color:#963240;font-size:2rem}
+.compare section:last-of-type small{color:#116448}
+.compare p{font-size:3.1rem}
+.compare mark{background:#ffc9ca;color:inherit;border-radius:.4rem}
+.compare section:last-of-type mark{background:#8df0bf}
+.compare>b{font-size:6rem;color:#fff;-webkit-text-stroke:.55rem var(--ink);paint-order:stroke fill;animation:evidenceStamp .25s .25s both}
+.compare .go{padding:.8rem 1.4rem;white-space:nowrap;background:var(--yel);color:var(--ink);box-shadow:0 .4rem var(--ink)}
+#cut:has(.compare) .exhibit{top:34%;rotate:0deg;transition:top .25s,rotate .25s}
+@keyframes splitIn{from{translate:var(--from,-50%) 0;opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  .compare *,.prize i,.dust i,#cut:has(.compare) .exhibit{animation:none!important;transition:none!important}
+}
+#bg:has(.search){background:repeating-linear-gradient(135deg,#182947 0 1rem,#1e3153 1rem 2rem)}
+#room.search{box-shadow:0 0 0 .35rem var(--ink),0 0 4rem #0005}
+#room.search .spot{min-width:4.6rem;min-height:4.6rem}
+#room.search .spot.done::after{right:0;top:0}

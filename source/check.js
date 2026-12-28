@@ -10,7 +10,18 @@ for(const hero of ['akari','kai'])
 function eng(t,w){ if(t&&typeof t==='object')return Object.values(t).forEach(x=>eng(x,w)); if(!t||ja.test(t))return; n++; t=t.replace(/\{n\}|\{p\}/g,'Akari').replace(/\{pc\}/g,'red'); let s=t.toLowerCase(),out='',i=0; const edge=c=>!c||!/[a-z0-9']/.test(c);
   while(i<s.length){ const k=edge(s[i-1])&&keys.find(k=>s.startsWith(k,i)&&edge(s[i+k.length])); if(k)i+=k.length; else out+=s[i++]; } const left=out.replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean); left.forEach(x=>(miss[x]=miss[x]||[]).push(`${w}: ${t}`));
   t.replace(/(Mr|Ms)\. /g,'$1 ').replace(/P\.E\.|p\.m\./g,'PM').split(/(?<=[.!?])\s+/).forEach(x=>{const c=x.split(/\s+/).length;if(c>8)no(`${w}: ${c} words: "${x}"`)}); }
-for(const C of Object.values(CASES)){ const W='case '+C.no; pic('card_'+C.pic,W); C.used.forEach(u=>eng(u,W)); const img=c=>[].concat(c.img&&typeof c.img==='object'?Object.values(c.img):c.img||[]); const got=new Set();
+const {hunts,contrasts}=vm.runInNewContext(rd('detective.js')+';({hunts,contrasts})');
+for(const C of Object.values(CASES)){
+  const [,goal,detail,brush]=hunts[C.no];
+  eng(goal,'hunt '+C.no);
+  const searches=C.flow.filter(step=>step.look).map(step=>step.look.spots);
+  if(!searches.some(spots=>spots.some(l=>!l.clue&&l.en===detail)&&spots.some(l=>l.clue===brush)))
+    no('Missing hunt or close-up in case '+C.no);
+  for(const {state} of C.flow)if(state)for(const l of state.lines)for(const k of [].concat(l.clue||[])){
+    const pair=contrasts[k];
+    if(!pair||!l.say.includes(pair[0])||!C.clues[k].en.includes(pair[1]))no('Missing contrast in case '+C.no+' ('+k+')');
+  }
+  const W='case '+C.no; pic('card_'+C.pic,W); C.used.forEach(u=>eng(u,W)); const img=c=>[].concat(c.img&&typeof c.img==='object'?Object.values(c.img):c.img||[]); const got=new Set();
   for(const [k,c] of Object.entries(C.clues)){ eng(c.en,W); (c.img?img(c):[k]).forEach(x=>pic('card_'+x,W)); if(!c.ja||!c.say)no(`${W}: clue ${k} has no Japanese`); }
   const clueOk=k=>{if(!C.clues[k])no(`${W}: no clue called ${k}`)}; let ask=null;
   for(const st of C.flow){ const [t,d]=Object.entries(st)[0];

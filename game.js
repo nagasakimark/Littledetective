@@ -14,7 +14,12 @@ const name=w=>NAMES[real(w)];
 
 /* ---------- screen size: 1rem = 10 units of a 1366 x 598 screen ---------- */
 function fit(){const w=innerWidth,h=Math.min(innerHeight,innerWidth*.8),u=Math.min(w/1366,h/598);document.documentElement.style.fontSize=u*10+'px';const G=$('#game').style;G.height=h+'px';G.top=(innerHeight-h)/2+'px';G.bottom='auto';
-  const k=Math.max(w/1600,h/900),r=$('#room');r.style.width=1600*k+'px';r.style.height=900*k+'px';r.style.left=(w-1600*k)/2+'px';r.style.top=(h-900*k)*(BGY[S.bg]??.5)+'px';}
+  const r=$('#room'),search=r.classList.contains('search');
+  // Keep the whole interactive picture below the HUD, even at 4:3.
+  const top=search?65*u:0;
+  const k=search?Math.min(w/1600,(h-top)/900):Math.max(w/1600,h/900);
+  r.style.width=1600*k+'px';r.style.height=900*k+'px';r.style.left=(w-1600*k)/2+'px';
+  r.style.top=top+(h-top-900*k)*(search ? .5 : (BGY[S.bg]??.5))+'px';}
 addEventListener('resize',fit);
 
 /* ---------- English you can tap ---------- */
@@ -116,14 +121,56 @@ function builder(tray,groups,o){ let pick=groups.map(()=>null); const last=group
   return {draw,clear(){pick=groups.map(()=>null)},drop(i){pick[i]=null}}; }
 
 /* ---------- STEP: look (tap the picture; dark = search with a torch) ---------- */
-function look(d){ return new Promise(res=>{ clearCast(); const need=d.spots.filter(l=>l.clue),r=$('#room'),nm=()=>stepName(`<b>${d.bag?'🎒 カバンを 見る':d.dark?'🔦 くらやみを さがす':'🔎 しらべる'}</b> しょうこ ${need.filter(l=>S.clues.includes(l.clue)).length} / ${need.length}`); nm(); tip(d.tip||`あやしい ところを タップ してね。しょうこは ${need.length}つ あるよ！`);
-  r.innerHTML=''; r.classList.toggle('zoom',!!d.bag); let glint=setTimeout(()=>r.classList.add('help'),d.dark?26000:14000); let lx=0,ly=0,px=0,py=0,dk;
+let stopSearch;
+function look(d){ return new Promise(res=>{
+  clearCast();
+  const my=run,need=d.spots.filter(l=>l.clue),r=$('#room'),hunt=hunts[C.no];
+  const target=d.spots.find(l=>l.en===hunt[2]);
+  const hunting=()=>target&&!P.stamps?.[huntKey(C.no)];
+  const count=()=>need.filter(l=>S.clues.includes(l.clue)).length;
+  let glint,busy=false;
+  function nm(){
+    stepName(`<b>${d.bag?'🎒 カバンを 見る':d.dark?'🔦 くらやみを さがす':'🔎 しらべる'}</b> しょうこ ${count()} / ${need.length}
+      ${hunting()?`<button class="hunt">★ <span lang="en">${hunt[1]}</span> ?</button>`:''}
+      ${count()===need.length&&hunting()?'<button class="moveOn">つぎへ ▶</button>':''}`);
+    const ask=$('#step .hunt'),next=$('#step .moveOn');
+    if(ask)ask.onclick=()=>{
+      tip(eng(hunt[1])+'<br>見つけて タップすると スタンプを もらえるよ！','lens');
+      r.classList.add('searching');
+    };
+    if(next)next.onclick=()=>{if(!busy)finish()};
+  }
+  function update(){
+    if(count()===need.length&&!hunting())return finish();
+    nm();
+    if(count()===need.length)tip(eng(hunt[1])+'<br>スタンプを さがす？ 「つぎへ」で そのまま すすむよ。','happy');
+    else glint=setTimeout(()=>r.classList.add('help'),count()?9000:d.dark?26000:14000);
+  }
+  tip(d.tip||`あやしい ところを タップ してね。しょうこは ${need.length}つ あるよ！`);
+  r.innerHTML=''; r.classList.add(d.bag?'zoom':'search');fit();
+  let lx=0,ly=0,px=0,py=0,dk;
   if(d.dark){ dk=el('div','darkness'); $('#view').append(dk); const mv=e=>{const b=$('#game').getBoundingClientRect();lx=e.clientX-b.left;ly=e.clientY-b.top;dk.style.setProperty('--x',lx+'px');dk.style.setProperty('--y',ly+'px')}; r.onpointerdown=e=>{px=lx;py=ly;mv(e)}; r.onpointermove=mv; lx=innerWidth*.5;ly=innerHeight*.5; dk.style.setProperty('--x',lx+'px');dk.style.setProperty('--y',ly+'px'); }
-  const finish=()=>{clearTimeout(glint);r.innerHTML='';r.className='';r.onpointerdown=r.onpointermove=null;view();res()};
+  stopSearch=()=>{clearTimeout(glint);r.innerHTML='';r.className='';r.onpointerdown=r.onpointermove=null;fit();stopSearch=null};
+  function finish(){stopSearch();noTip();stepName('');view();res()}
   d.spots.forEach(l=>{ const b=el('button','spot'+(l.clue?' key':'')+(d.bag?' bag':''),d.bag?`<b>${name(l.who)[0]}</b>`:''),[x,y,w,h]=l.at; Object.assign(b.style,{left:x/16+'%',top:y/9+'%',width:w/16+'%',height:h/9+'%'}); if(l.img){const im=el('img','prop');im.src=img(tr(l.img));b.append(im)} if(l.clue){b.dataset.clue=l.clue;if(S.clues.includes(l.clue))b.classList.add('done')}
-    b.onclick=async e=>{ if(b.classList.contains('done'))return; if(d.dark&&e.isTrusted&&e.clientX){const q=b.getBoundingClientRect(),g=$('#game').getBoundingClientRect(),cx=Math.max(q.left-g.left,Math.min(px,q.right-g.left)),cy=Math.max(q.top-g.top,Math.min(py,q.bottom-g.top));if(Math.hypot(cx-px,cy-py)>innerWidth*.13)return}
-      if(!l.clue){Snd.tap();return tip((l.en?eng(tr(l.en))+'<br>':'')+tr(l.ja))} noTip(); r.classList.remove('help'); clearTimeout(glint); b.classList.add('done'); await getClue(l.clue); nm(); glint=setTimeout(()=>r.classList.add('help'),9000); if(need.every(l=>S.clues.includes(l.clue)))finish(); }; r.append(b); });
-  if(need.every(l=>S.clues.includes(l.clue)))finish(); }); }
+    b.setAttribute('aria-label',d.bag?name(l.who)[0]:'しらべる '+(d.spots.indexOf(l)+1));
+    b.onclick=async e=>{ if(busy||my!==run||b.classList.contains('done'))return; if(d.dark&&e.isTrusted&&e.clientX){const q=b.getBoundingClientRect(),g=$('#game').getBoundingClientRect(),cx=Math.max(q.left-g.left,Math.min(px,q.right-g.left)),cy=Math.max(q.top-g.top,Math.min(py,q.bottom-g.top));if(Math.hypot(cx-px,cy-py)>innerWidth*.13)return}
+      if(!l.clue&&!(l.en===hunt[2]&&hunting())){
+        Snd.tap();return tip((l.en?eng(tr(l.en))+'<br>':'')+tr(l.ja));
+      }
+      busy=true;noTip();clearTimeout(glint);r.classList.remove('help','searching');
+      if(l.clue){
+        if(l.clue===hunt[3])await brush(l.clue);
+        if(my!==run)return;
+        await getClue(l.clue);
+      }else await foundStamp(hunt,l);
+      if(my!==run)return;
+      b.classList.add('done');busy=false;update();
+    };
+    r.append(b);
+  });
+  update();
+}); }
 
 /* ---------- STEP: ask ---------- */
 function ask(A){ return new Promise(res=>{ const G=S.grid[A.id||'a']=S.grid[A.id||'a']||{},colsFor=p=>A.cols.filter(c=>p in c.v),left_=p=>colsFor(p).find(c=>(G[p]||{})[c.q]==null),all=()=>A.who.every(p=>!left_(p));
@@ -169,7 +216,7 @@ function state(d){ return new Promise(res=>{ clearCast(); $('#game').classList.a
     type(p.querySelector('.say p'),real(d.who),eng(tr(more?s.more:s.say))); p.querySelector('.pv').onclick=()=>{if(busy)return;i--;Snd.page();draw()}; p.querySelector('.nx').onclick=()=>{if(busy)return;i++;Snd.page();draw()}; p.querySelector('.press').onclick=()=>{if(!busy){Snd.tap();draw(!more)}}; p.querySelector('.hp').onclick=()=>{hinted();tip(d.hints[Math.min(hint++,d.hints.length-1)])}; p.querySelector('.ev').onclick=()=>{if(!busy)evid()}; }
   function evid(){ noTip(); Snd.page(); const o=$('#over'); o.innerHTML=`<div class="book pickC"><nav><h3>「${eng(tr(d.lines[i].say))}」 に 見せる しょうこは？</h3><button class="x">✕ もどる</button></nav><section><div class="cards ${S.clues.length>6?'many':''}">${S.clues.map(k=>`<div class="clue btn" data-k="${k}">${clueCard(k).replace(/<\/div>$/,'<button>これ！</button></div>')}</div>`).join('')}</div></section></div>`; o.querySelector('.x').onclick=()=>{o.innerHTML='';Snd.page()}; o.querySelectorAll('.clue button').forEach(b=>b.onclick=()=>{o.innerHTML='';present(b.closest('.clue').dataset.k)}); }
   async function present(k){ const my=run,s=d.lines[i]; busy=true;
-    if(s.clue&&[].concat(s.clue).includes(k)){ noTip(); view(); Snd.tune(''); await cutIn(d,k); if(my!==run)return; $('#hearts').hidden=true; $('#game').classList.remove('hot'); res(); return }
+    if(s.clue&&[].concat(s.clue).includes(k)){ noTip(); view(); Snd.tune(''); await cutIn(d,k,s); if(my!==run)return; $('#hearts').hidden=true; $('#game').classList.remove('hot'); res(); return }
     S.hearts--; S.lost++; save(); hearts(); Snd.hurt(); shake(); face('happy'); show('me',S.lost%2?'panic':'stuck',true); $('#left').classList.add('miss'); p.querySelector('.say p').innerHTML=eng('No, no, no!');
     await wait(800);
     if(my!==run)return;
@@ -178,7 +225,7 @@ function state(d){ return new Promise(res=>{ clearCast(); $('#game').classList.a
     tip(s.clue?'その しょうこじゃ ないみたい。でも、その ことばは あやしい…！':'その ことばは、しょうこと あって いるか かんけい ないみたい。'); await wait(900); if(my!==run)return; busy=false; draw(); }
   draw(); if(d.tip!==0)tip(d.tip||'◀ ▶ で ことばを よんで、ウソの ことばに しょうこを 見せよう！'); }); }
 // Keep the selected clue between the two actors so the payoff shows what worked.
-async function cutIn(d,k){
+async function cutIn(d,k,line){
   const c=$('#cut'),my=run,round=d.reaction==='grip'?1:d.who==='phantom2'?2:0;
   const [gesture,words]=C.no===10
     ? [['notes','Look!'],['shout','Really?!'],['point','Got it!']][round]
@@ -186,15 +233,20 @@ async function cutIn(d,k){
   const witness=d.reaction||(d.who==='phantom'?'shock':'tell');
   c.innerHTML=`<div class="reveal ${S.who}">
     <img class="presenter" src="${img(S.who+'_'+gesture)}" alt="">
+    <img class="beforeProof" src="${img(real(d.who)+'_'+(line.face||'talk'))}" alt="">
     <img class="witness" src="${img(real(d.who)+'_'+witness)}" alt="">
+    <i class="shockMark" aria-hidden="true">${round===2?'!!!':d.who==='ben'?'?!':'!!'}</i>
     <img class="exhibit" src="${cpic(k)}" alt="">
     <strong lang="en">${words}</strong></div>`;
   c.hidden=false;
   Snd.slam(); shake();
   await wait(630);
   if(my!==run)return;
+  c.querySelector('.reveal').classList.add('impact');
   if(d.who==='ben')Snd.snap();else Snd.stamp();
-  await wait(1450);
+  await wait(480);
+  if(my!==run)return;
+  await compareEvidence(c,d,k,line);
   if(my!==run)return;
   c.hidden=true; c.innerHTML=''; clearCast();
 }
@@ -209,8 +261,11 @@ function explain(d){ return new Promise(res=>{ clearCast(); show('me','notes'); 
 /* ---------- STEP: letter card, end ---------- */
 function letter(){ return new Promise(res=>{ clearCast(); Snd.clue(); const b=$('#card'); b.hidden=false; b.innerHTML=`<div class="big phantom"><button class="flip"><span class="fr"><img src="${img('card_letter')}" alt=""></span><span class="bk" lang="en">${C.letter}</span></button><p>カードを めくって みよう</p></div>`; let f=0; b.querySelector('.flip').onclick=async e=>{ if(f)return; f=1; e.currentTarget.classList.add('on'); Snd.uhoh(); b.querySelector('p').textContent=C.no===1?`「${C.letter}」…？ これは だれからの メッセージだろう？`:`ファントムの 文字は「${C.letter}」！`; const g=el('button','go','つぎへ ▶'); await wait(900); b.querySelector('.big').append(g); g.onclick=()=>{b.hidden=true;res()} }; }); }
 const got=()=>Object.keys(P.done).map(n=>CASES[n]?.letter).filter(Boolean);
-async function end(){ clearCast(); stepName(''); Snd.tune('happy'); show('me',S.lost===0?'win':'happy'); const few=C.few,st=[1,S.lost===0,few?S.q<=few:S.h<=3],n=st.filter(Boolean).length; P.done[C.no]=Math.max(n,P.done[C.no]||0); P.save=null; keep(); const L=got();
+async function end(){ clearCast(); stepName(''); Snd.tune('happy'); show('me',S.lost===0?'win':'happy'); const few=C.few,st=[1,S.lost===0,few?S.q<=few:S.h<=3],n=st.filter(Boolean).length; const before=badgeCount(); (P.stamps??={})[S.who]=true; P.done[C.no]=Math.max(n,P.done[C.no]||0); P.save=null; keep(); const L=got();
   const v=el('div','end',`<h1 lang="en">${C.no===10?'THE END':'CASE CLOSED!'}</h1><h2>じけん ${C.no}「${C.ja}」 かいけつ！</h2><ul>${[['じけんを かいけつ した',''],['ハートを 1つも なくさなかった',''],few?[`しつもん ${few}こ までで かいけつ`,`${S.q}こ`]:['ヒント 3かい までで かいけつ',`${S.h}かい`]].map((r,i)=>`<li class="${st[i]?'':'off'}"><i>★</i>${r[0]}<small>${r[1]}</small></li>`).join('')}</ul><div class="used"><b>きょう つかった えいご</b>${C.used.map(u=>`<p>${eng(u)}</p>`).join('')}</div>${C.no===10?`<div class="dream">${S.pick?S.pick[0]+' '+eng(`I want to be ${S.pick[1]}!`):''}</div>`:`<div class="letters">${Array.from({length:9},(_,i)=>`<span class="${L[i]?'got':''}">${L[i]||'?'}</span>`).join('')}</div>`}<div class="bt"><button class="again">もういちど</button><button class="brd">じけんを えらぶ</button>${CASES[C.no+1]?'<button class="nxt">つぎの じけん ▶</button>':''}</div>`); view(v);
+  const earned=badgeCount()-before;
+  const book=el('button','stampEnd',`★ スタンプ ${earned?'+'+earned:badgeCount()+'/'+badges().length}`);
+  book.onclick=album;v.append(book);
   v.querySelectorAll('li').forEach((l,i)=>setTimeout(()=>{l.classList.add('in');if(st[i])Snd.star(i)},500+i*450)); v.querySelector('.again').onclick=()=>begin(C.no); v.querySelector('.brd').onclick=board; const nx=v.querySelector('.nxt'); if(nx)nx.onclick=()=>begin(C.no+1); confetti(); }
 function confetti(){ const c=el('div','conf'); for(let i=0;i<50;i++){const p=el('i');Object.assign(p.style,{left:Math.random()*100+'%',background:['#e8505b','#ffc531','#4b9be0','#58b368','#fff'][i%5],animationDelay:Math.random()*2+'s',animationDuration:2.6+Math.random()*2+'s'});c.append(p)} $('#game').insertBefore(c,$('#cast')); setTimeout(()=>c.remove(),7000); }
 
@@ -241,7 +296,7 @@ function preload(){
   s.forEach(n=>{new Image().src=img(n)});
 }
 
-function reset(){ run++; line.off&&line.off(); clearCast(); noTip(); view(); $('#over').innerHTML=''; $('#cut').innerHTML=''; $('#cut').hidden=$('#card').hidden=$('#talk').hidden=true; $('#desk').hidden=true; $('#room').innerHTML=''; $('#room').className=''; $('#room').onpointerdown=$('#room').onpointermove=null; $('#game').className=''; $('#hearts').hidden=true; document.querySelectorAll('.conf,.pop').forEach(e=>e.remove()); }
+function reset(){ run++; stopSearch?.(); line.off&&line.off(); clearCast(); noTip(); view(); $('#over').innerHTML=''; $('#cut').innerHTML=''; $('#cut').hidden=$('#card').hidden=$('#talk').hidden=true; $('#desk').hidden=true; $('#room').innerHTML=''; $('#room').className=''; $('#room').onpointerdown=$('#room').onpointermove=null; $('#game').className=''; $('#hearts').hidden=true; document.querySelectorAll('.conf,.pop').forEach(e=>e.remove()); }
 
 /* ---------- title and case board ---------- */
 const snd=()=>$('#bSound').textContent=Snd.muted?'🔇':'🔊';
@@ -250,7 +305,8 @@ function title(){ reset(); S={who:P.who}; setBg('class'); stepName(''); Snd.tune
   <div class="menu"><p>たんていを えらんでね</p>${P.save?`<button class="cont">▶ つづきから <small>じけん ${P.save.no}・${NAMES[P.save.who][1]}</small></button>`:''}<div class="c1"><img src="${img('card_challenge')}" alt=""><span><small lang="en">10 CASES</small>かいけつ ${n} / 10</span><img class="mascot" src="${img('kagi_wink')}" alt="カギ"></div></div><button class="fs" aria-label="ぜんがめん">⛶</button><button class="snd">${Snd.muted?'🔇':'🔊'}</button>`); view(v);
   v.querySelectorAll('.hero').forEach(h=>h.onclick=()=>{Snd.start();Snd.clue();P.who=h.dataset.w;keep();board()}); const c=v.querySelector('.cont'); if(c)c.onclick=()=>begin(P.save.no,P.save);
   v.querySelector('.fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})}; v.querySelector('.snd').onclick=e=>{Snd.start();Snd.toggle();e.currentTarget.textContent=Snd.muted?'🔇':'🔊';snd()}; }
-function board(){ reset(); S={who:P.who}; setBg('office'); Snd.tune('happy'); stepName('<b>🚋 たんてい じむしょ</b>'); $('#bNote').hidden=true; const L=got(),open=n=>P.all||n===1||P.done[n-1]!=null||P.done[n]!=null; let taps=0;
+function board(){ reset(); S={who:P.who}; setBg('office'); Snd.tune('happy'); stepName(`<b>🚋 たんてい じむしょ</b><button class="showAlbum">★ スタンプ ${badgeCount()} / ${badges().length}</button>`);
+  $('#step .showAlbum').onclick=album; $('#bNote').hidden=true; const L=got(),open=n=>P.all||n===1||P.done[n-1]!=null||P.done[n]!=null; let taps=0;
   const v=el('div','board',`<div class="cork">${Object.values(CASES).map(c=>{const o=open(c.no),s=P.done[c.no];return `<button data-n="${c.no}" class="${o?'':'lock'} ${o&&s==null?'new':''}"><img src="${img('card_'+(o?c.pic:'letter'))}" alt=""><b lang="en">CASE ${c.no}</b><span>${o?c.ja:'？？？'}</span><em>${s!=null?'★'.repeat(s)+'☆'.repeat(3-s):o?'NEW!':'🔒'}</em></button>`}).join('')}</div><div class="letters">${Array.from({length:9},(_,i)=>`<span class="${L[i]?'got':''}">${L[i]||'?'}</span>`).join('')}</div>`); view(v);
   v.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(!open(n)){Snd.no();return tip('まえの じけんを かいけつすると ひらくよ。')}begin(n)}); v.querySelector('.letters').onclick=()=>{if(++taps===5){P.all=!P.all;keep();Snd.win();board()}}; }
 
