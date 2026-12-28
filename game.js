@@ -56,7 +56,12 @@ function type(node,who,html,done){ node.innerHTML=html; const ls=[]; (function g
   let i=0,over=false; const fin=()=>{if(over)return;over=true;clearInterval(t);ls.forEach(s=>s.classList.add('on'));done&&done()}; const t=setInterval(()=>{ if(!node.isConnected||i>=ls.length)return fin(); ls[i].classList.add('on'); if(i%2===0&&ls[i].textContent.trim())Snd.babble(who); i++; },34); return {fin,get over(){return over}}; }
 function line([w,x,t]){ return new Promise(res=>{ const my=run,n=real(w),box=$('#talk'); t=tr(t); const ja=isJa(t);
   box.hidden=false; box.className=(n==='kagi'?'cat ':'')+(ja?'ja':''); $('#who').textContent=NAMES[n][0]; $('#who').dataset.n=n; $('#next').classList.remove('on','nudge');
-  if(n==='kagi'){$('#kagi').src=img('kagi_'+x);for(const i of[$('#left'),$('#right')])listen(i)} else show(w,x);
+  if(n==='kagi'){
+    const cat=$('#kagi');
+    cat.dataset.pose=x;
+    cat.src=img('kagi_'+x);
+    for(const i of[$('#left'),$('#right')])listen(i);
+  }else show(w,x);
   if(x==='panic')Snd.uhoh();
   if(x==='notes')Snd.page();
   if(x==='lens')Snd.lift();
@@ -75,9 +80,9 @@ function line([w,x,t]){ return new Promise(res=>{ const my=run,n=real(w),box=$('
 async function talk(ls){ for(const l of ls)await line(l); $('#talk').hidden=true; }
 
 /* ---------- the helper (Kagi, or your partner when Kagi is gone) ---------- */
-const helper=()=>S.helper==='pal'?pal():'kagi', hpic=x=>helper()==='kagi'?img('kagi_'+(x||'normal')):img(helper()+(['happy','shock'].includes(x)?'_'+x:'')+'_head');
+const helper=()=>S.helper==='pal'?pal():'kagi', hpic=x=>helper()==='kagi'?img('kagi_'+(x||'think')):img(helper()+(['happy','shock'].includes(x)?'_'+x:'')+'_head');
 const hintBtn=()=>`<button class="kagiBtn ${helper()==='kagi'?'':'face'}"><img src="${hpic()}" alt=""><b>ヒント</b></button>`, hinted=()=>{S.h++;save()};
-let tipT; function tip(t,x='normal',stay){ noTip(); const b=el('div','tip',`<img src="${hpic(x)}" alt=""><p>${tr(t)}</p>`); $('#game').append(b); Snd.babble(helper()); if(b.querySelector('.w')){const x=el('button','tx','✕');x.onclick=()=>b.remove();b.append(x)}else b.onclick=()=>b.remove(); clearTimeout(tipT); if(!stay)tipT=setTimeout(()=>b.remove(),Math.max(4200,t.length*150)); }
+let tipT; function tip(t,x='think',stay){ noTip(); const b=el('div','tip',`<img src="${hpic(x)}" alt=""><p>${tr(t)}</p>`); $('#game').append(b); Snd.babble(helper()); if(b.querySelector('.w')){const x=el('button','tx','✕');x.onclick=()=>b.remove();b.append(x)}else b.onclick=()=>b.remove(); clearTimeout(tipT); if(!stay)tipT=setTimeout(()=>b.remove(),Math.max(4200,t.length*150)); }
 const noTip=()=>document.querySelectorAll('.tip').forEach(e=>e.remove());
 const shake=()=>{const g=$('#game');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake')};
 const view=(...n)=>{const v=$('#view');v.innerHTML='';v.append(...n);return v};
@@ -88,7 +93,7 @@ const setBg=b=>{S.bg=b;$('#room').style.backgroundImage=`url(${img('bg_'+b)})`;f
 /* ---------- clue cards, notebook ---------- */
 const clue=k=>C.clues[k], cpic=k=>img('card_'+tr(clue(k).img||k));
 const clueCard=k=>`<img src="${cpic(k)}" alt=""><div><p>${eng(tr(clue(k).en))}</p><small>${tr(clue(k).ja)}</small></div>`;
-function getClue(k){ return new Promise(res=>{ Snd.clue(); const b=$('#card'),c=clue(k); b.hidden=false; b.innerHTML=`<div class="big"><h3>しょうこ ゲット！</h3><div class="clue">${clueCard(k)}</div><div class="cat"><img src="${hpic()}" alt=""><p>${tr(c.say)}</p></div><button class="go">OK ▶</button></div>`; b.querySelector('.go').onclick=()=>{b.hidden=true;Snd.tap();if(!S.clues.includes(k))S.clues.push(k);save();res()}; }); }
+function getClue(k){ return new Promise(res=>{ Snd.clue(); const b=$('#card'),c=clue(k); b.hidden=false; b.innerHTML=`<div class="big"><h3>しょうこ ゲット！</h3><div class="clue">${clueCard(k)}</div><div class="cat"><img src="${hpic('lens')}" alt=""><p>${tr(c.say)}</p></div><button class="go">OK ▶</button></div>`; b.querySelector('.go').onclick=()=>{b.hidden=true;Snd.tap();if(!S.clues.includes(k))S.clues.push(k);save();res()}; }); }
 const lastAsk=()=>{for(let i=S.i;i>=0;i--)if(C.flow[i]?.ask)return C.flow[i].ask;return null}, colWho=A=>A.board||A.who;
 const cell=(c,v)=>v===true?'<b class="o">○</b>':v===false?'<b class="x">×</b>':(o=>`<span class="v"><i>${o[1]}</i>${o[2]}</span>`)(c.opts.find(o=>o[0]===v));
 function grid(A,mark,pick){ const G=S.grid[A.id||'a']||{}; let h='<table class="grid"><tr><th></th>'+A.cols.map(c=>`<th><span>${c.pic}</span>${c.ja}</th>`).join('')+'</tr>'; if(A.crit&&Object.keys(A.crit).length)h+=`<tr class="need"><th>🔎 ${A.critName||'はんにんは…'}</th>`+A.cols.map(c=>`<td>${c.q in A.crit?cell(c,A.crit[c.q]):''}</td>`).join('')+'</tr>';
@@ -160,7 +165,7 @@ function state(d){ return new Promise(res=>{ clearCast(); $('#game').classList.a
     const reaction=d.reaction||'tell';
     if(more && pressed.size>1 && d.who==='ben')Snd.snap();
     face(more ? (pressed.size>1?reaction:'talk') : (s.face||'talk'));
-    p.innerHTML=`<div class="say ${more?'more':''}"><small>${i+1} / ${d.lines.length}</small><p></p></div><div class="ctl"><button class="pv" ${i?'':'disabled'}>◀</button><button class="press"><b lang="en">Really?</b><i>もっと きく</i></button><button class="ev">🔎 しょうこを 見せる</button><button class="hp"><img src="${hpic()}" alt=""></button><button class="nx" ${i<d.lines.length-1?'':'disabled'}>▶</button></div>`;
+    p.innerHTML=`<div class="say ${more?'more':''}"><small>${i+1} / ${d.lines.length}</small><p></p></div><div class="ctl"><button class="pv" ${i?'':'disabled'}>◀</button><button class="press"><b lang="en">Really?</b><i>もっと きく</i></button><button class="ev">🔎 しょうこを 見せる</button><button class="hp" aria-label="ヒント"><img src="${hpic()}" alt=""></button><button class="nx" ${i<d.lines.length-1?'':'disabled'}>▶</button></div>`;
     type(p.querySelector('.say p'),real(d.who),eng(tr(more?s.more:s.say))); p.querySelector('.pv').onclick=()=>{if(busy)return;i--;Snd.page();draw()}; p.querySelector('.nx').onclick=()=>{if(busy)return;i++;Snd.page();draw()}; p.querySelector('.press').onclick=()=>{if(!busy){Snd.tap();draw(!more)}}; p.querySelector('.hp').onclick=()=>{hinted();tip(d.hints[Math.min(hint++,d.hints.length-1)])}; p.querySelector('.ev').onclick=()=>{if(!busy)evid()}; }
   function evid(){ noTip(); Snd.page(); const o=$('#over'); o.innerHTML=`<div class="book pickC"><nav><h3>「${eng(tr(d.lines[i].say))}」 に 見せる しょうこは？</h3><button class="x">✕ もどる</button></nav><section><div class="cards ${S.clues.length>6?'many':''}">${S.clues.map(k=>`<div class="clue btn" data-k="${k}">${clueCard(k).replace(/<\/div>$/,'<button>これ！</button></div>')}</div>`).join('')}</div></section></div>`; o.querySelector('.x').onclick=()=>{o.innerHTML='';Snd.page()}; o.querySelectorAll('.clue button').forEach(b=>b.onclick=()=>{o.innerHTML='';present(b.closest('.clue').dataset.k)}); }
   async function present(k){ const my=run,s=d.lines[i]; busy=true;
@@ -217,6 +222,7 @@ async function begin(no,sv){ reset(); C=CASES[no]; S=sv||{who:P.who,no,i:0,clues
 async function caseCard(){ const c=$('#card'); c.hidden=false; c.innerHTML=`<div class="case"><small lang="en">CASE ${C.no}</small><h1 lang="en">${C.en}</h1><p>${C.ja}</p><img src="${img('card_'+C.pic)}" alt=""></div>`; Snd.clue(); await wait(2300); c.hidden=true; }
 function preload(){
   const s=new Set(['normal','talk','shout','happy','win','notes','panic','point','resolve','lens'].map(x=>S.who+'_'+x));
+  if(C.no<9)for(const pose of ['think','lens','shock','happy'])s.add('kagi_'+pose);
   for(const st of C.flow){
     for(const [w,x] of st.talk||[]){
       s.add(real(w)+'_'+x);
@@ -241,7 +247,7 @@ function reset(){ run++; line.off&&line.off(); clearCast(); noTip(); view(); $('
 const snd=()=>$('#bSound').textContent=Snd.muted?'🔇':'🔊';
 function title(){ reset(); S={who:P.who}; setBg('class'); stepName(''); Snd.tune('happy'); const n=Object.keys(P.done).length; const v=el('div','title',`<div class="logo"><small>えいごで きいて、ウソを 見やぶれ！</small><h1 lang="en"><span>Little</span><span>Detective</span></h1></div>
   <button class="hero akari" data-w="akari"><img src="${img('akari_full')}" alt=""><b lang="en">Akari<i>アカリ</i></b></button><button class="hero kai" data-w="kai"><img src="${img('kai_full')}" alt=""><b lang="en">Kai<i>カイ</i></b></button>
-  <div class="menu"><p>たんていを えらんでね</p>${P.save?`<button class="cont">▶ つづきから <small>じけん ${P.save.no}・${NAMES[P.save.who][1]}</small></button>`:''}<div class="c1"><img src="${img('card_challenge')}" alt=""><span><small lang="en">10 CASES</small>かいけつ ${n} / 10</span></div></div><button class="fs" aria-label="ぜんがめん">⛶</button><button class="snd">${Snd.muted?'🔇':'🔊'}</button>`); view(v);
+  <div class="menu"><p>たんていを えらんでね</p>${P.save?`<button class="cont">▶ つづきから <small>じけん ${P.save.no}・${NAMES[P.save.who][1]}</small></button>`:''}<div class="c1"><img src="${img('card_challenge')}" alt=""><span><small lang="en">10 CASES</small>かいけつ ${n} / 10</span><img class="mascot" src="${img('kagi_wink')}" alt="カギ"></div></div><button class="fs" aria-label="ぜんがめん">⛶</button><button class="snd">${Snd.muted?'🔇':'🔊'}</button>`); view(v);
   v.querySelectorAll('.hero').forEach(h=>h.onclick=()=>{Snd.start();Snd.clue();P.who=h.dataset.w;keep();board()}); const c=v.querySelector('.cont'); if(c)c.onclick=()=>begin(P.save.no,P.save);
   v.querySelector('.fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})}; v.querySelector('.snd').onclick=e=>{Snd.start();Snd.toggle();e.currentTarget.textContent=Snd.muted?'🔇':'🔊';snd()}; }
 function board(){ reset(); S={who:P.who}; setBg('office'); Snd.tune('happy'); stepName('<b>🚋 たんてい じむしょ</b>'); $('#bNote').hidden=true; const L=got(),open=n=>P.all||n===1||P.done[n-1]!=null||P.done[n]!=null; let taps=0;
