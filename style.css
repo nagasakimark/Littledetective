@@ -90,7 +90,21 @@ button:focus-visible{outline:.35rem solid #2f74b3;outline-offset:.2rem}
 .faces{position:absolute;left:50%;top:1.1rem;transform:translateX(-50%);display:flex;gap:1.2rem}
 .faces button{background:var(--cream);border:var(--b);border-radius:1.6rem;display:grid;grid-template-columns:5.4rem auto;align-items:center;column-gap:.8rem;padding:.3rem 1.4rem .3rem .4rem;line-height:1.1;text-align:left}
 .faces span{grid-row:1/3;width:5.4rem;height:5.4rem;border-radius:1.2rem;overflow:hidden;background:#bfe3f2;position:relative}.faces span img{width:100%;height:100%;display:block}.faces b{font:2.2rem var(--english)}.faces i{font-style:normal;font-size:1.5rem;color:#2f8f57;letter-spacing:.2rem}
-.faces .on{background:var(--yel);transform:translateY(.4rem)}
+/* Portraits double as progress tabs. */
+.faces button{min-width:16rem;box-shadow:0 .4rem 0 var(--ink)}
+.faces i{font-size:1.75rem;color:var(--navy);letter-spacing:0;white-space:nowrap}
+.faces .on{background:var(--yel);transform:translateY(.4rem);box-shadow:0 0 0 .3rem white}
+.faces .complete{background:#def5dd;box-shadow:none;cursor:default}
+.faces .complete i{color:#176341}
+.faces button:not(.on,:disabled):hover{background:white;transform:translateY(-.2rem)}
+.faces[inert] button:not(.on,.complete){box-shadow:none}
+.topic{position:absolute;left:50%;top:calc(50% - 8rem);transform:translate(-50%,-50%);background:var(--cream);border:var(--b);border-radius:2rem;overflow:hidden;text-align:center;box-shadow:var(--sh);max-width:43%;width:max-content}
+.topic b{display:block;background:var(--navy);color:white;padding:.6rem 2rem;font-size:2.2rem}
+.topic p{font-size:2.9rem;padding:1.1rem 2.5rem}
+.topic:has(~ .bubble:not([hidden])),#game:has(> .tip) .topic{display:none}
+.faces ~ .tray .nextPick{position:relative;outline:.38rem solid var(--yel);outline-offset:.28rem;border-radius:1.4rem}
+.faces ~ .tray .nextPick:not(.askBtn)::before{content:"ここを タップ ▼";position:absolute;bottom:calc(100% + 1.5rem);left:50%;transform:translateX(-50%);padding:.35rem 1.6rem;background:var(--yel);color:var(--ink);border:var(--b);font-size:2rem;border-radius:1.2rem;white-space:nowrap;pointer-events:none}
+.faces ~ .tray .askBtn.nextPick{background:var(--yel);color:var(--ink);box-shadow:0 .5rem 0 #925325}
 .tray{position:absolute;z-index:4;left:0;right:0;bottom:0;height:21.4rem;background:#33508c;border-top:var(--b);display:grid;grid-template-rows:100%;grid-template-columns:11rem 37rem 1fr 43rem;gap:1.4rem;padding:1.3rem 1.6rem;transition:transform .25s;box-shadow:0 -.6rem 0 rgba(35,31,32,.15)}
 .tray.away{transform:translateY(100%)}
 .kagiBtn{display:grid;justify-items:center;align-content:end;color:#fff;font-size:2rem}.kagiBtn img{height:12.5rem}.kagiBtn b{background:#e08a2e;border:var(--b);border-radius:1.2rem;padding:0 1.2rem}
@@ -285,20 +299,10 @@ button:focus-visible{outline:.35rem solid #2f74b3;outline-offset:.2rem}
 #talk .ja #words{line-height:1.5}
 #game:has(.anag) .tip,#game:has(.five) .tip,#game:has(.match) .tip{top:7.6rem;bottom:auto;left:50%;transform:translateX(-50%)}
 
-/* Fieldwork and the stamp book */
+/* Stamp book */
 #step button,.stampEnd,.album button{background:var(--yel);border:var(--b);border-radius:1rem;padding:.25rem 1.2rem;white-space:nowrap}
-#step .hunt span{font-size:2.2rem}
-#step .moveOn,.album button{color:#fff;background:var(--navy)}
-#room.searching .spot:not(.key,.done){outline:.4rem dashed var(--yel);outline-offset:-.5rem;background:#ffcb3d30}
-.dust{position:relative;display:grid;grid-template:repeat(4,1fr)/repeat(6,1fr);width:45rem;height:30rem;margin:1rem auto;border:var(--b);border-radius:1.6rem;overflow:hidden;touch-action:none;cursor:crosshair;background:white}
-.dust img{position:absolute;width:100%;height:100%;object-fit:contain}
-.dust i{position:relative;background:radial-gradient(#dbc6a1 18%,transparent 20%) 0 0/1.4rem 1.4rem,#b69a76;transition:opacity .2s}
-.dust .clean,.dust.clear i{opacity:0}
-.dust::after{content:"✦";position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;font-size:10rem;color:white;text-shadow:0 .5rem var(--ink)}
-.dust:has(.clean)::after{display:none}
-.prize i,.album i{font-style:normal;display:grid;place-items:center;background:#fff2bf;border:.4rem double #9c5119;border-radius:50%}
-.prize i{width:16rem;height:16rem;font-size:9rem;margin:1.5rem auto;animation:evidenceStamp .35s both}
-.prize b,.prize p{font-size:3rem}
+.album button{color:#fff;background:var(--navy)}
+.album i{font-style:normal;display:grid;place-items:center;background:#fff2bf;border:.4rem double #9c5119;border-radius:50%}
 .stampEnd{position:absolute;right:calc(100% + 3rem);bottom:2rem;font-size:2.4rem;box-shadow:var(--sh);rotate:-4deg}
 .album{width:min(126rem,96%);background:var(--cream);border:var(--b);padding:1.6rem 2rem 2rem;border-radius:2.4rem;box-shadow:var(--sh)}
 .album header{display:flex;align-items:center;gap:2rem;margin-bottom:1.2rem;color:var(--navy)}
@@ -327,9 +331,7 @@ button:focus-visible{outline:.35rem solid #2f74b3;outline-offset:.2rem}
 #cut:has(.compare) .exhibit{top:34%;rotate:0deg;transition:top .25s,rotate .25s}
 @keyframes splitIn{from{translate:var(--from,-50%) 0;opacity:0}}
 @media(prefers-reduced-motion:reduce){
-  .compare *,.prize i,.dust i,#cut:has(.compare) .exhibit{animation:none!important;transition:none!important}
+  .compare *,#cut:has(.compare) .exhibit{animation:none!important;transition:none!important}
 }
-#bg:has(.search){background:repeating-linear-gradient(135deg,#182947 0 1rem,#1e3153 1rem 2rem)}
-#room.search{box-shadow:0 0 0 .35rem var(--ink),0 0 4rem #0005}
 #room.search .spot{min-width:4.6rem;min-height:4.6rem}
 #room.search .spot.done::after{right:0;top:0}
