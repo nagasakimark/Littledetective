@@ -38,4 +38,4 @@ CASES[10]={ no:10, en:'The Phantom', ja:'ファントムの しょうたい', le
  {talk:[['kagi','happy','3、2、1、0 で ひかるよ！ 3… 2… 1…！'],['oka','tell','Wow! The Big Star!'],['mei','happy',"It's beautiful!"],['ken','tell',"Let's eat pudding!"],['ban','spoon','Curry pizza for everyone!'],['goto','happy',"Let's dance!"],['leo','tell',"It's a great festival!"],['sumi','talk','{n}, what do you want to be?'],['kagi','normal','しょうらいの ゆめを きかれて いるよ。すきな ものを えらんで こたえよう！']]},
  {choose:{name:'🌟 しょうらいの ゆめ',any:1,q:'I want to be … （なりたい ものを えらぼう）',opts:[{en:'a detective',pic:'🔎'},{en:'a teacher',pic:'🧑‍🏫'},{en:'a cook',pic:'🧑‍🍳'},{en:'a singer',pic:'🎤'},{en:'a vet',pic:'🐾'},{en:'a soccer player',pic:'⚽'}]}},
  {party:1},
- {talk:[['sumi','happy','Great! You can do it!'],['pal','win','{n}, you are my hero!'],['kagi','happy','これからも、きみの「しつもん」が だれかを たすけるよ。わからない ときは…'],['me','win',"Let's ask!"]]} ]};
+ {talk:[['sumi','happy','Great! You can do it!'],['pal','win','{n}, you are my hero!'],['kagi','wink','これからも、きみの「しつもん」が だれかを たすけるよ。わからない ときは…'],['me','win',"Let's ask!"]]} ]};
